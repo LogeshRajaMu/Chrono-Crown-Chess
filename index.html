@@ -1,0 +1,5089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chrono-Crown — Chess of Empires, Realms, Serpents &amp; Life</title>
+  <style>
+:root {
+  --bg-deep: #070b14;
+  --bg-panel: rgba(15, 23, 42, 0.88);
+  --bg-card: rgba(22, 33, 56, 0.92);
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-gold: rgba(230, 184, 92, 0.45);
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --gold: #e6b85c;
+  --gold-bright: #fcd34d;
+  --emerald: #34d399;
+  --cyan: #22d3ee;
+  --crimson: #f43f5e;
+  --violet: #a78bfa;
+
+  --sq-light: #2b384e;
+  --sq-dark: #182235;
+  --board-size: clamp(320px, min(66vh, 44vw), 600px);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(34, 211, 238, 0.08), transparent 40%),
+    radial-gradient(circle at 80% 15%, rgba(230, 184, 92, 0.08), transparent 42%),
+    radial-gradient(circle at 50% 90%, rgba(167, 139, 250, 0.07), transparent 45%),
+    var(--bg-deep);
+  color: var(--text-main);
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.file-warning {
+  background: #7f1d1d;
+  color: #fef2f2;
+  padding: 10px 16px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 1640px;
+  margin: 0 auto;
+  padding: 10px 14px;
+  gap: 10px;
+}
+
+/* Top Bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 8px 14px;
+  backdrop-filter: blur(12px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-crest {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #f59e0b, #b45309);
+  color: #0b0f1a;
+  font-size: 20px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  font-weight: 800;
+}
+
+.brand .subtitle {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.match-telemetry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.telemetry-pill {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid var(--border-subtle);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.telemetry-pill.turn-white {
+  border-color: rgba(248, 250, 252, 0.45);
+  color: #f8fafc;
+}
+
+.telemetry-pill.turn-black {
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+}
+
+.telemetry-pill.wonder-alert {
+  border-color: rgba(251, 191, 36, 0.7);
+  background: rgba(180, 83, 9, 0.3);
+  color: #fde68a;
+  animation: pulseGlow 1.8s infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 rgba(251, 191, 36, 0); }
+  50% { box-shadow: 0 0 14px rgba(251, 191, 36, 0.45); }
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Buttons */
+.btn {
+  border: 1px solid var(--border-subtle);
+  background: rgba(30, 41, 59, 0.9);
+  color: var(--text-main);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: rgba(230, 184, 92, 0.6);
+  background: rgba(41, 55, 79, 0.95);
+  transform: translateY(-1px);
+}
+
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  border-color: rgba(252, 211, 77, 0.5);
+  color: #fffbeb;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.btn-chip.active {
+  border-color: rgba(52, 211, 153, 0.65);
+  background: rgba(6, 78, 59, 0.45);
+  color: #a7f3d0;
+}
+
+.btn-sm {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+/* Tabletop 3-Column Layout */
+.tabletop {
+  display: grid;
+  grid-template-columns: minmax(290px, 340px) minmax(340px, 1fr) minmax(290px, 355px);
+  gap: 12px;
+  flex: 1;
+  align-items: start;
+}
+
+.wing {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 11px 12px;
+  backdrop-filter: blur(10px);
+}
+
+.panel.active-kingdom {
+  border-color: var(--border-gold);
+  box-shadow: 0 0 22px rgba(230, 184, 92, 0.12);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.panel-header h2,
+.panel-header h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(51, 65, 85, 0.9);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+}
+
+.badge-age {
+  background: rgba(180, 83, 9, 0.35);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #fde68a;
+}
+
+.badge-check {
+  background: rgba(190, 18, 60, 0.5);
+  border-color: #fb7185;
+  color: #ffe4e6;
+}
+
+.badge-ai {
+  background: rgba(14, 116, 144, 0.4);
+  border-color: rgba(34, 211, 238, 0.5);
+  color: #a5f3fc;
+}
+
+/* Resource Bar */
+.resource-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.res-pill {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 5px 6px;
+  text-align: center;
+}
+
+.res-pill .res-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  display: block;
+}
+
+.res-pill .res-val {
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.res-food { color: #86efac; }
+.res-wood { color: #fdba74; }
+.res-gold { color: #fde047; }
+.res-stone { color: #cbd5e1; }
+
+/* Life & Legacy Strip */
+.life-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 7px 9px;
+  margin-bottom: 8px;
+}
+
+.life-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.life-row strong {
+  color: var(--text-main);
+}
+
+.legacy-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(51, 65, 85, 0.8);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.legacy-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #34d399, #22d3ee, #fcd34d);
+  transition: width 0.25s ease;
+}
+
+/* Owned Properties Section */
+.deed-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.deed-chip {
+  font-size: 10.5px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid var(--border-subtle);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.deed-chip.monopoly {
+  border-color: rgba(250, 204, 21, 0.65);
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.18);
+}
+
+.deed-chip.mortgaged {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+.dot-color {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Kingdom Action Dock */
+.action-dock {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dock-title {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.dock-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.recruit-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.btn-recruit {
+  padding: 4px 3px;
+  font-size: 10px;
+  flex-direction: column;
+  gap: 1px;
+  text-align: center;
+}
+
+.btn-recruit.selected-mode {
+  border-color: var(--cyan);
+  background: rgba(14, 116, 144, 0.45);
+}
+
+/* Center Stage & Board */
+.center-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.action-banner {
+  width: 100%;
+  max-width: calc(var(--board-size) + 28px);
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.96));
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.action-banner.fate-banner {
+  border-color: rgba(167, 139, 250, 0.7);
+}
+
+.board-frame {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.coord-col {
+  display: grid;
+  grid-template-rows: repeat(8, 1fr);
+  align-items: center;
+  justify-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dim);
+  width: 14px;
+}
+
+.board-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.coord-row {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  align-items: center;
+  justify-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.board-viewport {
+  position: relative;
+  width: var(--board-size);
+  height: var(--board-size);
+  border-radius: 6px;
+  overflow: hidden;
+  border: 2px solid rgba(230, 184, 92, 0.35);
+}
+
+.chess-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  height: 100%;
+}
+
+.portal-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+  transition: opacity 0.2s ease;
+}
+
+.portal-overlay.hidden-overlay {
+  opacity: 0;
+}
+
+/* Individual Tile */
+.tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  transition: filter 0.12s ease, box-shadow 0.12s ease;
+}
+
+.tile.light { background: var(--sq-light); }
+.tile.dark { background: var(--sq-dark); }
+
+.tile:hover {
+  filter: brightness(1.13);
+}
+
+.tile.last-move-from,
+.tile.last-move-to {
+  box-shadow: inset 0 0 0 2px rgba(250, 204, 21, 0.5);
+  background-color: rgba(234, 179, 8, 0.16);
+}
+
+.tile.selected {
+  box-shadow: inset 0 0 0 3px #38bdf8;
+  background-color: rgba(56, 189, 248, 0.22);
+}
+
+.tile.in-check {
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.72) 0%, rgba(159, 18, 57, 0.45) 75%);
+}
+
+/* Monopoly Strip */
+.deed-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  z-index: 2;
+  opacity: 0.92;
+}
+
+.deed-meta {
+  position: absolute;
+  bottom: 2px;
+  left: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  color: rgba(241, 245, 249, 0.72);
+  pointer-events: none;
+  z-index: 2;
+  text-shadow: 0 1px 2px #000;
+}
+
+.owner-badge {
+  position: absolute;
+  top: 7px;
+  right: 3px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.owner-flag {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid #0f172a;
+}
+
+.owner-flag.white { background: #f8fafc; box-shadow: 0 0 4px #fff; }
+.owner-flag.black { background: #38bdf8; box-shadow: 0 0 4px #38bdf8; }
+
+.upgrade-pips {
+  font-size: 9px;
+  line-height: 1;
+}
+
+.tile.mortgaged-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(0, 0, 0, 0.28),
+    rgba(0, 0, 0, 0.28) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+  pointer-events: none;
+}
+
+/* Special Square Glyph */
+.special-glyph {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  font-size: 11px;
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.portal-badge {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  z-index: 4;
+  pointer-events: none;
+  text-shadow: 0 1px 3px #000;
+}
+
+/* Conway Bio-Terrain */
+.tile.conway-alive {
+  box-shadow: inset 0 0 14px rgba(52, 211, 153, 0.34);
+}
+
+.conway-node {
+  position: absolute;
+  top: 8px;
+  left: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #34d399;
+  box-shadow: 0 0 7px #10b981;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.bio-bloom-orb {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px #22d3ee);
+}
+
+.biolens-tag {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 4px;
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.biolens-tag.birth {
+  background: rgba(16, 185, 129, 0.85);
+  color: #ecfdf5;
+}
+
+.biolens-tag.death {
+  background: rgba(225, 29, 72, 0.82);
+  color: #fff1f2;
+}
+
+/* Wonder Icon */
+.wonder-monument {
+  position: absolute;
+  inset: 12%;
+  border-radius: 8px;
+  border: 2px dashed rgba(251, 191, 36, 0.85);
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.25), transparent);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: 14px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Move Target Markers */
+.move-dot {
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.72);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+  z-index: 7;
+  pointer-events: none;
+}
+
+.move-dot.portal-move {
+  background: rgba(250, 204, 21, 0.85);
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.85);
+}
+
+.capture-ring {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  border: 3.5px solid rgba(244, 63, 94, 0.85);
+  z-index: 7;
+  pointer-events: none;
+}
+
+.target-mode-ring {
+  position: absolute;
+  inset: 8%;
+  border-radius: 8px;
+  border: 2.5px dashed #22d3ee;
+  background: rgba(34, 211, 238, 0.14);
+  z-index: 7;
+  pointer-events: none;
+}
+
+/* Chess Piece SVG */
+.piece-wrap {
+  position: relative;
+  width: 80%;
+  height: 80%;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  transition: transform 0.12s ease;
+}
+
+.tile.selected .piece-wrap {
+  transform: scale(1.08) translateY(-2px);
+}
+
+.piece-wrap svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6));
+}
+
+.detained-badge {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  font-size: 11px;
+  background: #9f1239;
+  border-radius: 50%;
+  padding: 1px 3px;
+}
+
+/* Stage Footer */
+.stage-footer {
+  width: 100%;
+  max-width: calc(var(--board-size) + 28px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  padding: 0 4px;
+}
+
+/* Inspector & Chronicle */
+.inspector-panel {
+  min-height: 120px;
+}
+
+.inspector-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.inspector-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.chronicle-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: 250px;
+}
+
+.chronicle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+
+.log-item {
+  font-size: 11px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: rgba(15, 23, 42, 0.72);
+  border-left: 3px solid var(--text-dim);
+}
+
+.log-item.chess { border-left-color: #38bdf8; }
+.log-item.empire { border-left-color: #f59e0b; }
+.log-item.monopoly { border-left-color: #facc15; }
+.log-item.portal { border-left-color: #a855f7; }
+.log-item.conway,
+.log-item.life { border-left-color: #34d399; }
+.log-item.victory { border-left-color: #f43f5e; background: rgba(159, 18, 57, 0.35); font-weight: 700; }
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(6px);
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.modal-card {
+  background: #0f172a;
+  border: 1px solid var(--border-gold);
+  border-radius: 16px;
+  padding: 20px 22px;
+  max-width: 660px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+}
+
+.modal-card h2 {
+  margin: 0 0 6px;
+  color: var(--gold);
+  font-size: 19px;
+}
+
+.modal-sub {
+  margin: 0 0 14px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.choice-card {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 12px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text-main);
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.choice-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.choice-card h4 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--gold-bright);
+}
+
+.choice-card p {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.promo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.promo-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.promo-btn:hover {
+  border-color: var(--gold);
+}
+
+.promo-btn svg {
+  width: 48px;
+  height: 48px;
+}
+
+.codex-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.codex-section {
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.codex-section h4 {
+  margin: 0 0 4px;
+  color: var(--gold);
+  font-size: 13.5px;
+}
+
+.codex-section p, .codex-section ul {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.codex-section ul {
+  padding-left: 16px;
+  margin-top: 4px;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.form-row label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.form-row select {
+  background: #1e293b;
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* Responsive fallback for narrow viewports */
+@media (max-width: 1120px) {
+  .tabletop {
+    grid-template-columns: 1fr;
+  }
+  :root {
+    --board-size: clamp(300px, 86vw, 540px);
+  }
+  .wing-left, .wing-right {
+    order: 2;
+  }
+  .center-stage {
+    order: 1;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-crest" aria-hidden="true">♔</div>
+        <div>
+          <h1>CHRONO-CROWN</h1>
+          <p class="subtitle">Chess · Age of Empires · Monopoly · Snakes &amp; Ladders · Game of Life</p>
+        </div>
+      </div>
+
+      <div class="match-telemetry" id="match-telemetry"></div>
+
+      <div class="topbar-actions">
+        <button id="btn-toggle-portals" class="btn btn-chip active" title="Toggle Snakes & Ladders SVG overlay (P)">
+          🪜 Portals: ON
+        </button>
+        <button id="btn-toggle-biolens" class="btn btn-chip" title="Preview next Conway's Game of Life births & deaths (L)">
+          🧬 Bio-Lens: OFF
+        </button>
+        <button id="btn-toggle-sound" class="btn btn-chip active" title="Toggle synthesized audio (M)">
+          🔊 Sound
+        </button>
+        <button id="btn-undo" class="btn btn-ghost" title="Undo last human turn (Z)">↩ Undo</button>
+        <button id="btn-codex" class="btn btn-ghost">📖 Rules</button>
+        <button id="btn-new-game" class="btn btn-primary">⚔️ New Match</button>
+      </div>
+    </header>
+
+    <main class="tabletop">
+      <aside class="wing wing-left" id="hud-white"></aside>
+
+      <section class="center-stage">
+        <div id="action-banner" class="action-banner hidden"></div>
+
+        <div class="board-frame">
+          <div class="coord-col rank-labels" id="rank-labels"></div>
+          <div class="board-stack">
+            <div class="board-viewport">
+              <div class="chess-board" id="chess-board" role="grid" aria-label="Chrono-Crown 8 by 8 Board"></div>
+              <svg class="portal-overlay" id="portal-overlay" viewBox="0 0 800 800" aria-hidden="true"></svg>
+            </div>
+            <div class="coord-row file-labels" id="file-labels"></div>
+          </div>
+        </div>
+
+        <div class="stage-footer" id="stage-footer"></div>
+      </section>
+
+      <aside class="wing wing-right">
+        <div id="hud-black"></div>
+        <section class="panel inspector-panel" id="tile-inspector"></section>
+        <section class="panel chronicle-panel">
+          <div class="panel-header">
+            <h3>📜 Royal Chronicle</h3>
+          </div>
+          <div class="chronicle-list" id="chronicle-list"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true"></div>
+  <script>
+(function () {
+'use strict';
+const __modules = Object.create(null);
+function __define(id, fn) {
+  __modules[id] = { fn: fn, exports: null };
+}
+function __require(id) {
+  const mod = __modules[id];
+  if (!mod) throw new Error('Missing bundled module: ' + id);
+  if (!mod.exports) {
+    mod.exports = {};
+    mod.fn(mod.exports, __require);
+  }
+  return mod.exports;
+}
+
+__define('src/engine/constants.js', function (__exports, __require) {
+/**
+ * Core game constants, configurations, ages, Monopoly districts,
+ * Life paths, milestones, Fate cards, and unit specs for Chrono-Crown.
+ */
+
+const COLORS = {
+  WHITE: 'white',
+  BLACK: 'black',
+};
+
+const PIECE_TYPES = {
+  PAWN: 'p',
+  KNIGHT: 'n',
+  BISHOP: 'b',
+  ROOK: 'r',
+  QUEEN: 'q',
+  KING: 'k',
+};
+
+const PIECE_NAMES = {
+  p: 'Pawn',
+  n: 'Knight',
+  b: 'Bishop',
+  r: 'Rook',
+  q: 'Queen',
+  k: 'King',
+};
+
+const PIECE_VALUES = {
+  p: 100,
+  n: 320,
+  b: 330,
+  r: 500,
+  q: 900,
+  k: 20000,
+};
+
+/**
+ * Age of Empires progression tiers.
+ */
+const AGES = [
+  {
+    id: 1,
+    name: 'Dark Age',
+    roman: 'I',
+    cost: { food: 0, wood: 0, gold: 0, stone: 0 },
+    passive: { food: 4, wood: 2, gold: 5, stone: 1 },
+    rentMultiplier: 1.0,
+    captureGoldBonus: 10,
+    description: 'Starting epoch. Standard chess forces and modest gathering.',
+    unlocks: ['Basic Gathering', 'Claim Monopoly Deeds'],
+  },
+  {
+    id: 2,
+    name: 'Feudal Age',
+    roman: 'II',
+    cost: { food: 50, wood: 25, gold: 0, stone: 0 },
+    passive: { food: 8, wood: 5, gold: 10, stone: 3 },
+    rentMultiplier: 1.2,
+    captureGoldBonus: 18,
+    description: 'Unlocks Barracks Draft (Pawns) & Timber Outposts on owned Monopoly sets.',
+    unlocks: ['Draft Pawn (35 Food, 15 Gold)', 'Build Outpost (+50% Rent)', '+20% Rent Yield'],
+  },
+  {
+    id: 3,
+    name: 'Castle Age',
+    roman: 'III',
+    cost: { food: 85, wood: 35, gold: 55, stone: 35 },
+    passive: { food: 12, wood: 8, gold: 16, stone: 7 },
+    rentMultiplier: 1.45,
+    captureGoldBonus: 28,
+    description: 'Unlocks Stable & Abbey Forging (Knights/Bishops) and Stone Citadels.',
+    unlocks: ['Forge Knight / Bishop', 'Upgrade to Citadel (2.2x Rent)', '+45% Rent Yield'],
+  },
+  {
+    id: 4,
+    name: 'Imperial Age',
+    roman: 'IV',
+    cost: { food: 130, wood: 60, gold: 100, stone: 75 },
+    passive: { food: 16, wood: 11, gold: 24, stone: 12 },
+    rentMultiplier: 1.75,
+    captureGoldBonus: 40,
+    description: 'Unlocks Siege Rooks, Sovereign Queens, and construction of The Grand Wonder.',
+    unlocks: ['Forge Rook / Queen', 'Construct Grand Wonder (5-Round Victory)', '+75% Rent Yield'],
+  },
+];
+
+/**
+ * Costs and minimum Age requirements to draft or forge extra units onto empty back-rank tiles.
+ */
+const RECRUIT_SPECS = {
+  p: {
+    type: 'p',
+    name: 'Militia Pawn',
+    minAge: 2,
+    maxAlive: 8,
+    cost: { food: 35, wood: 0, gold: 15, stone: 0 },
+    legacyGain: 4,
+  },
+  n: {
+    type: 'n',
+    name: 'Cavalry Knight',
+    minAge: 3,
+    maxAlive: 3,
+    cost: { food: 55, wood: 20, gold: 45, stone: 0 },
+    legacyGain: 8,
+  },
+  b: {
+    type: 'b',
+    name: 'Scholar Bishop',
+    minAge: 3,
+    maxAlive: 3,
+    cost: { food: 50, wood: 20, gold: 50, stone: 0 },
+    legacyGain: 8,
+  },
+  r: {
+    type: 'r',
+    name: 'Siege Rook',
+    minAge: 4,
+    maxAlive: 3,
+    cost: { food: 25, wood: 30, gold: 75, stone: 55 },
+    legacyGain: 12,
+  },
+  q: {
+    type: 'q',
+    name: 'Imperial Queen',
+    minAge: 4,
+    maxAlive: 1,
+    cost: { food: 80, wood: 30, gold: 140, stone: 60 },
+    legacyGain: 20,
+  },
+};
+
+const WONDER_COST = {
+  food: 0,
+  wood: 100,
+  gold: 200,
+  stone: 150,
+};
+
+const WONDER_COUNTDOWN_ROUNDS = 5;
+const LEGACY_SUPREMACY_TARGET = 100;
+const PAYDAY_INTERVAL_ROUNDS = 4;
+const MILESTONE_UNLOCK_ROUND = 6;
+const CONWAY_TICK_ROUNDS = 1; // Ticks after every full round (White + Black move)
+
+const BUILDING_COSTS = {
+  outpost: { wood: 25, gold: 30, stone: 0, minAge: 2 },
+  citadel: { wood: 20, gold: 55, stone: 40, minAge: 3 },
+};
+
+/**
+ * Monopoly color sets and tile group definitions.
+ */
+const DISTRICT_GROUPS = {
+  amber: { id: 'amber', name: 'Amber Fields', color: '#d97706', size: 2 },
+  sky: { id: 'sky', name: 'Tidal Docks', color: '#0284c7', size: 2 },
+  magenta: { id: 'magenta', name: 'Rose Bazaar', color: '#db2777', size: 2 },
+  orange: { id: 'orange', name: 'Copper Forge', color: '#ea580c', size: 2 },
+  emerald: { id: 'emerald', name: 'Jade Gardens', color: '#059669', size: 2 },
+  crimson: { id: 'crimson', name: 'Sunfire Bastion', color: '#dc2626', size: 2 },
+  teal: { id: 'teal', name: 'Silver Vale', color: '#0d9488', size: 2 },
+  violet: { id: 'violet', name: 'Obsidian Ridge', color: '#7c3aed', size: 2 },
+  crown: { id: 'crown', name: 'Crown Sanctum', color: '#2563eb', size: 4 },
+  railroad: { id: 'railroad', name: 'Grand Rail', color: '#94a3b8', size: 4 },
+};
+
+/**
+ * The Game of Life: Starting Life Path fork (Turn 1).
+ */
+const LIFE_CAREERS = {
+  academy: {
+    id: 'academy',
+    name: 'Royal Academy',
+    subtitle: 'Scholarly Dynasty',
+    startGoldDelta: -30,
+    paydayGold: 38,
+    paydayFood: 14,
+    ageDiscount: 0.2,
+    propertyDiscount: 0,
+    legacyPerPayday: 10,
+    description: 'Invest 30g tuition upfront. Earn 38g Paydays, +10 Legacy/Payday, and -20% Age Advance costs.',
+  },
+  merchant: {
+    id: 'merchant',
+    name: 'Merchant Guild',
+    subtitle: 'Trade Empire',
+    startGoldDelta: 15,
+    paydayGold: 24,
+    paydayFood: 10,
+    ageDiscount: 0,
+    propertyDiscount: 0.15,
+    legacyPerPayday: 6,
+    description: 'Start with +15g signing bonus, 24g Paydays, and -15% Gold cost on Monopoly Deeds.',
+  },
+};
+
+/**
+ * The Game of Life: Mid-game Dynasty Milestones (Round 6).
+ */
+const LIFE_MILESTONES = {
+  industrialist: {
+    id: 'industrialist',
+    name: 'Rail & Deed Baron',
+    description: '+18g per owned Monopoly Set & +10g per Railroad on every Payday.',
+  },
+  scholar: {
+    id: 'scholar',
+    name: 'Bio-Alchemist',
+    description: 'Gain +4 Food and +2 Legacy whenever your pieces stand on Living Bio-Tiles.',
+  },
+  warlord: {
+    id: 'warlord',
+    name: 'Conqueror Sovereign',
+    description: 'Chess captures award +22 bonus Gold and +6 Legacy.',
+  },
+  architect: {
+    id: 'architect',
+    name: 'Master Architect',
+    description: '-25% cost on Outposts, Citadels, and The Grand Wonder; +4 Legacy per round.',
+  },
+};
+
+/**
+ * Chance / Fate cards drawn when landing on Fate ('?') squares.
+ */
+const FATE_CARDS = [
+  {
+    id: 'bank_error',
+    title: 'Imperial Mint Surplus',
+    text: 'Treasury audit favors your realm. Collect +45 Gold.',
+    effect: { gold: 45 },
+  },
+  {
+    id: 'harvest_festival',
+    title: 'Bountiful Harvest',
+    text: 'Granaries overflow! Collect +35 Food and +15 Wood.',
+    effect: { food: 35, wood: 15 },
+  },
+  {
+    id: 'quarry_vein',
+    title: 'Marble Vein Discovered',
+    text: 'Royal masons strike rich granite. Collect +30 Stone.',
+    effect: { stone: 30 },
+  },
+  {
+    id: 'bio_bloom',
+    title: 'Genesis Pulse',
+    text: 'Conway cells surge around your piece, spawning Living Bio-Tiles & +12 Legacy.',
+    effect: { bioBloom: true, legacy: 12 },
+  },
+  {
+    id: 'royal_tax',
+    title: 'Guild Inspection',
+    text: 'Pay 12 Gold per owned Deed & Railroad (capped at 40 Gold).',
+    effect: { taxPerProperty: 12, cap: 40 },
+  },
+  {
+    id: 'early_payday',
+    title: 'Royal Dividend',
+    text: 'Trigger an immediate Career Payday bonus!',
+    effect: { payday: true },
+  },
+  {
+    id: 'bail_charter',
+    title: 'Sovereign Pardon',
+    text: 'Gain a Pardon Seal (blocks your next Dungeon detention or tax) & +15 Gold.',
+    effect: { pardon: true, gold: 15 },
+  },
+  {
+    id: 'siege_supplies',
+    title: 'Caravan Tribute',
+    text: 'Collect +20 Gold, +15 Food, +10 Wood, +10 Stone.',
+    effect: { gold: 20, food: 15, wood: 10, stone: 10 },
+  },
+];
+
+const INITIAL_RESOURCES = {
+  food: 45,
+  wood: 30,
+  gold: 110,
+  stone: 20,
+};
+
+Object.assign(__exports, { COLORS, PIECE_TYPES, PIECE_NAMES, PIECE_VALUES, AGES, RECRUIT_SPECS, WONDER_COST, WONDER_COUNTDOWN_ROUNDS, LEGACY_SUPREMACY_TARGET, PAYDAY_INTERVAL_ROUNDS, MILESTONE_UNLOCK_ROUND, CONWAY_TICK_ROUNDS, BUILDING_COSTS, DISTRICT_GROUPS, LIFE_CAREERS, LIFE_MILESTONES, FATE_CARDS, INITIAL_RESOURCES });
+});
+
+__define('src/engine/boardLayout.js', function (__exports, __require) {
+/**
+ * Board coordinate helpers, 8x8 Monopoly tile map, Snakes & Ladders portal generation,
+ * and initial Conway's Game of Life symmetric seed.
+ */
+const { DISTRICT_GROUPS } = __require('src/engine/constants.js');
+const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+
+function rcToIdx(r, c) {
+  return r * 8 + c;
+}
+
+function idxToRc(idx) {
+  return { r: Math.floor(idx / 8), c: idx % 8 };
+}
+
+function isValidRc(r, c) {
+  return r >= 0 && r < 8 && c >= 0 && c < 8;
+}
+
+function idxToAlg(idx) {
+  const { r, c } = idxToRc(idx);
+  return `${FILES[c]}${8 - r}`;
+}
+
+function algToIdx(alg) {
+  const file = FILES.indexOf(alg[0].toLowerCase());
+  const rank = Number(alg[1]);
+  const r = 8 - rank;
+  return rcToIdx(r, file);
+}
+
+const DEED_TABLE = {
+  // Rank 3 (White front)
+  b3: { group: 'amber', name: 'Amber Meadow', price: 35, baseRent: 14 },
+  c3: { group: 'amber', name: 'Amber Mill', price: 35, baseRent: 14 },
+  f3: { group: 'sky', name: 'Tidal Quay', price: 35, baseRent: 14 },
+  g3: { group: 'sky', name: 'Harbor Pier', price: 35, baseRent: 14 },
+
+  // Rank 4
+  b4: { group: 'magenta', name: 'Rose Market', price: 45, baseRent: 18 },
+  c4: { group: 'magenta', name: 'Silk Arcade', price: 45, baseRent: 18 },
+  f4: { group: 'orange', name: 'Copper Foundry', price: 45, baseRent: 18 },
+  g4: { group: 'orange', name: 'Ember Kiln', price: 45, baseRent: 18 },
+
+  // Rank 5
+  b5: { group: 'emerald', name: 'Jade Terrace', price: 45, baseRent: 18 },
+  c5: { group: 'emerald', name: 'Emerald Grove', price: 45, baseRent: 18 },
+  f5: { group: 'crimson', name: 'Sunfire Gate', price: 45, baseRent: 18 },
+  g5: { group: 'crimson', name: 'Crimson Bastion', price: 45, baseRent: 18 },
+
+  // Rank 6 (Black front)
+  b6: { group: 'teal', name: 'Silver Brook', price: 35, baseRent: 14 },
+  c6: { group: 'teal', name: 'Vale Crossing', price: 35, baseRent: 14 },
+  f6: { group: 'violet', name: 'Obsidian Spire', price: 35, baseRent: 14 },
+  g6: { group: 'violet', name: 'Dusk Ridge', price: 35, baseRent: 14 },
+
+  // Center Crown Sanctum
+  d4: { group: 'crown', name: 'Crown West', price: 70, baseRent: 28 },
+  e4: { group: 'crown', name: 'Crown East', price: 70, baseRent: 28 },
+  d5: { group: 'crown', name: 'Imperial Hall', price: 70, baseRent: 28 },
+  e5: { group: 'crown', name: 'Sovereign Spire', price: 70, baseRent: 28 },
+};
+
+const RAILROAD_SQUARES = {
+  d3: 'South Royal Rail',
+  e3: 'East-South Express',
+  d6: 'North Royal Rail',
+  e6: 'West-North Express',
+};
+
+const SPECIAL_SQUARES = {
+  a1: { kind: 'treasury', name: 'White Vault (GO)', subtitle: '+25g on re-entry' },
+  h8: { kind: 'treasury', name: 'Black Vault (GO)', subtitle: '+25g on re-entry' },
+  h1: { kind: 'quarry', name: 'Southern Quarry', subtitle: '+15 Stone on entry' },
+  a8: { kind: 'quarry', name: 'Northern Quarry', subtitle: '+15 Stone on entry' },
+  a3: { kind: 'fate', name: 'West Fate Shrine', subtitle: 'Draw Fate Card' },
+  h3: { kind: 'fate', name: 'East Fate Shrine', subtitle: 'Draw Fate Card' },
+  a6: { kind: 'fate', name: 'North Fate Shrine', subtitle: 'Draw Fate Card' },
+  h6: { kind: 'fate', name: 'High Fate Shrine', subtitle: 'Draw Fate Card' },
+  a4: { kind: 'shrine', name: 'Payday Obelisk', subtitle: '+25g, +10 Food, +5 Legacy' },
+  h5: { kind: 'shrine', name: 'Dynasty Obelisk', subtitle: '+25g, +10 Food, +5 Legacy' },
+  h4: { kind: 'dungeon', name: 'Toll Dungeon East', subtitle: '20g Toll or 1-Turn Detain' },
+  a5: { kind: 'dungeon', name: 'Toll Dungeon West', subtitle: '20g Toll or 1-Turn Detain' },
+};
+
+/**
+ * Generates the static 64-square tile metadata array.
+ */
+function createBoardTiles() {
+  const tiles = [];
+  for (let idx = 0; idx < 64; idx++) {
+    const { r, c } = idxToRc(idx);
+    const alg = idxToAlg(idx);
+    const isLight = (r + c) % 2 === 0;
+
+    if (DEED_TABLE[alg]) {
+      const d = DEED_TABLE[alg];
+      const groupMeta = DISTRICT_GROUPS[d.group];
+      tiles.push({
+        idx,
+        alg,
+        r,
+        c,
+        isLight,
+        kind: 'deed',
+        group: d.group,
+        groupColor: groupMeta.color,
+        groupName: groupMeta.name,
+        name: d.name,
+        price: d.price,
+        baseRent: d.baseRent,
+        owner: null,
+        mortgaged: false,
+        level: 0, // 0 = base deed, 1 = Outpost, 2 = Citadel
+      });
+    } else if (RAILROAD_SQUARES[alg]) {
+      tiles.push({
+        idx,
+        alg,
+        r,
+        c,
+        isLight,
+        kind: 'railroad',
+        group: 'railroad',
+        groupColor: DISTRICT_GROUPS.railroad.color,
+        groupName: DISTRICT_GROUPS.railroad.name,
+        name: RAILROAD_SQUARES[alg],
+        price: 50,
+        baseRent: 15,
+        owner: null,
+        mortgaged: false,
+        level: 0,
+      });
+    } else if (SPECIAL_SQUARES[alg]) {
+      const s = SPECIAL_SQUARES[alg];
+      tiles.push({
+        idx,
+        alg,
+        r,
+        c,
+        isLight,
+        kind: s.kind,
+        group: null,
+        groupColor: null,
+        groupName: null,
+        name: s.name,
+        subtitle: s.subtitle,
+        owner: null,
+        mortgaged: false,
+        level: 0,
+        cooldownUntilRound: 0,
+      });
+    } else {
+      const side = r >= 6 ? 'White Heartland' : 'Black Heartland';
+      tiles.push({
+        idx,
+        alg,
+        r,
+        c,
+        isLight,
+        kind: 'heartland',
+        group: null,
+        groupColor: null,
+        groupName: null,
+        name: `${side} (${alg.toUpperCase()})`,
+        subtitle: 'Royal Territory & Recruit Ground',
+        owner: null,
+        mortgaged: false,
+        level: 0,
+      });
+    }
+  }
+  return tiles;
+}
+
+/**
+ * Balanced 180-degree symmetric Snakes & Ladders portals on ranks 3-6.
+ * No portal endpoint overlaps any other portal endpoint, and d4/e4/d5/e5 are never portal entries.
+ */
+function createPortals(mode = 'balanced', rng = Math.random) {
+  if (mode === 'balanced') {
+    const specs = [
+      { id: 'L1', type: 'ladder', fromAlg: 'b3', toAlg: 'c6', label: 'Western Ascent' },
+      { id: 'L2', type: 'ladder', fromAlg: 'g6', toAlg: 'f3', label: 'Eastern Ascent' },
+      { id: 'L3', type: 'ladder', fromAlg: 'g3', toAlg: 'e5', label: 'Crown Express East' },
+      { id: 'L4', type: 'ladder', fromAlg: 'b6', toAlg: 'd4', label: 'Crown Express West' },
+      { id: 'S1', type: 'snake', fromAlg: 'c5', toAlg: 'a3', label: 'Jade Viper' },
+      { id: 'S2', type: 'snake', fromAlg: 'f4', toAlg: 'h6', label: 'Copper Adder' },
+      { id: 'S3', type: 'snake', fromAlg: 'b5', toAlg: 'c3', label: 'Bramble Serpent' },
+      { id: 'S4', type: 'snake', fromAlg: 'g4', toAlg: 'f6', label: 'Ember Python' },
+    ];
+    return specs.map((p) => ({
+      ...p,
+      from: algToIdx(p.fromAlg),
+      to: algToIdx(p.toAlg),
+    }));
+  }
+
+  // Seeded symmetric randomized portals in middle ranks (r=2..5), avoiding e4/d4/e5/d5 as entries
+  const used = new Set();
+  const forbiddenEntries = new Set(['d4', 'e4', 'd5', 'e5'].map(algToIdx));
+  const candidates = [];
+  for (let r = 2; r <= 5; r++) {
+    for (let c = 0; c < 8; c++) {
+      candidates.push(rcToIdx(r, c));
+    }
+  }
+
+  const pickPair = (requireLadder) => {
+    for (let attempt = 0; attempt < 200; attempt++) {
+      const from = candidates[Math.floor(rng() * candidates.length)];
+      const to = candidates[Math.floor(rng() * candidates.length)];
+      if (from === to || forbiddenEntries.has(from)) continue;
+      const mirrorFrom = 63 - from;
+      const mirrorTo = 63 - to;
+      if (
+        used.has(from) ||
+        used.has(to) ||
+        used.has(mirrorFrom) ||
+        used.has(mirrorTo) ||
+        from === mirrorFrom ||
+        from === mirrorTo ||
+        to === mirrorFrom ||
+        to === mirrorTo ||
+        forbiddenEntries.has(mirrorFrom)
+      ) {
+        continue;
+      }
+      const { r: fr, c: fc } = idxToRc(from);
+      const { r: tr, c: tc } = idxToRc(to);
+      const rankDiff = fr - tr;
+      if (requireLadder && rankDiff < 2) continue;
+      if (!requireLadder && rankDiff > -1) continue;
+      if (Math.abs(fc - tc) > 4) continue;
+      used.add(from);
+      used.add(to);
+      used.add(mirrorFrom);
+      used.add(mirrorTo);
+      return [
+        { from, to },
+        { from: mirrorFrom, to: mirrorTo },
+      ];
+    }
+    return null;
+  };
+
+  const ladders = pickPair(true);
+  const ladders2 = pickPair(true);
+  const snakes = pickPair(false);
+  const snakes2 = pickPair(false);
+
+  if (!ladders || !ladders2 || !snakes || !snakes2) {
+    return createPortals('balanced');
+  }
+
+  const all = [
+    { id: 'L1', type: 'ladder', ...ladders[0], label: 'Random Ascent I' },
+    { id: 'L2', type: 'ladder', ...ladders[1], label: 'Random Ascent II' },
+    { id: 'L3', type: 'ladder', ...ladders2[0], label: 'Random Climb I' },
+    { id: 'L4', type: 'ladder', ...ladders2[1], label: 'Random Climb II' },
+    { id: 'S1', type: 'snake', ...snakes[0], label: 'Random Viper I' },
+    { id: 'S2', type: 'snake', ...snakes[1], label: 'Random Viper II' },
+    { id: 'S3', type: 'snake', ...snakes2[0], label: 'Random Serpent I' },
+    { id: 'S4', type: 'snake', ...snakes2[1], label: 'Random Serpent II' },
+  ];
+
+  return all.map((p) => ({
+    ...p,
+    fromAlg: idxToAlg(p.from),
+    toAlg: idxToIdxAlg(p.to),
+  }));
+}
+
+function idxToIdxAlg(idx) {
+  return idxToAlg(idx);
+}
+
+/**
+ * Creates a symmetric initial Conway's Game of Life grid (64 booleans).
+ * Blinkers on ranks 3 & 6 plus flanking glider-seeds keep bio-terrain active immediately.
+ */
+function createInitialConwayGrid() {
+  const grid = new Array(64).fill(false);
+  const seeds = [
+    'b3', 'c3', 'd3', // South blinker
+    'e6', 'f6', 'g6', // North blinker
+    'a4', 'b4', 'b5', // West cluster
+    'h5', 'g5', 'g4', // East symmetric cluster
+  ];
+  for (const alg of seeds) {
+    grid[algToIdx(alg)] = true;
+  }
+  return grid;
+}
+
+Object.assign(__exports, { FILES, rcToIdx, idxToRc, isValidRc, idxToAlg, algToIdx, createBoardTiles, createPortals, createInitialConwayGrid });
+});
+
+__define('src/engine/chessRules.js', function (__exports, __require) {
+/**
+ * Full legal Chess move generator with Castling, En Passant, Promotion,
+ * Detention checks, and Snake/Ladder post-warp legality verification.
+ */
+const { COLORS, PIECE_TYPES } = __require('src/engine/constants.js');
+const { idxToRc, rcToIdx, isValidRc } = __require('src/engine/boardLayout.js');
+function opponentColor(color) {
+  return color === COLORS.WHITE ? COLORS.BLACK : COLORS.WHITE;
+}
+
+function createInitialChessBoard() {
+  const board = new Array(64).fill(null);
+  let nextId = 1;
+  const backRank = [
+    PIECE_TYPES.ROOK,
+    PIECE_TYPES.KNIGHT,
+    PIECE_TYPES.BISHOP,
+    PIECE_TYPES.QUEEN,
+    PIECE_TYPES.KING,
+    PIECE_TYPES.BISHOP,
+    PIECE_TYPES.KNIGHT,
+    PIECE_TYPES.ROOK,
+  ];
+
+  for (let c = 0; c < 8; c++) {
+    board[rcToIdx(0, c)] = {
+      id: `b_${nextId++}`,
+      type: backRank[c],
+      color: COLORS.BLACK,
+      hasMoved: false,
+      detainedTurns: 0,
+    };
+    board[rcToIdx(1, c)] = {
+      id: `b_${nextId++}`,
+      type: PIECE_TYPES.PAWN,
+      color: COLORS.BLACK,
+      hasMoved: false,
+      detainedTurns: 0,
+    };
+    board[rcToIdx(6, c)] = {
+      id: `w_${nextId++}`,
+      type: PIECE_TYPES.PAWN,
+      color: COLORS.WHITE,
+      hasMoved: false,
+      detainedTurns: 0,
+    };
+    board[rcToIdx(7, c)] = {
+      id: `w_${nextId++}`,
+      type: backRank[c],
+      color: COLORS.WHITE,
+      hasMoved: false,
+      detainedTurns: 0,
+    };
+  }
+  return board;
+}
+
+function cloneBoard(board) {
+  return board.map((p) => (p ? { ...p } : null));
+}
+
+function findKingIndex(board, color) {
+  for (let i = 0; i < 64; i++) {
+    const p = board[i];
+    if (p && p.color === color && p.type === PIECE_TYPES.KING) return i;
+  }
+  return -1;
+}
+
+/**
+ * Standard chess attack check: returns true if square `targetIdx` is attacked by `byColor`.
+ */
+function isSquareAttacked(board, targetIdx, byColor) {
+  const { r: tr, c: tc } = idxToRc(targetIdx);
+
+  // Pawn attacks: a White pawn attacks up (-1 row), so to hit (tr, tc) it must sit at tr + 1
+  const pawnSourceRow = byColor === COLORS.WHITE ? tr + 1 : tr - 1;
+  for (const dc of [-1, 1]) {
+    const pc = tc + dc;
+    if (isValidRc(pawnSourceRow, pc)) {
+      const p = board[rcToIdx(pawnSourceRow, pc)];
+      if (p && p.color === byColor && p.type === PIECE_TYPES.PAWN) return true;
+    }
+  }
+
+  // Knight attacks
+  const knightDeltas = [
+    [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+    [1, -2], [1, 2], [2, -1], [2, 1],
+  ];
+  for (const [dr, dc] of knightDeltas) {
+    const nr = tr + dr;
+    const nc = tc + dc;
+    if (isValidRc(nr, nc)) {
+      const p = board[rcToIdx(nr, nc)];
+      if (p && p.color === byColor && p.type === PIECE_TYPES.KNIGHT) return true;
+    }
+  }
+
+  // King adjacency
+  for (let dr = -1; dr <= 1; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      if (dr === 0 && dc === 0) continue;
+      const nr = tr + dr;
+      const nc = tc + dc;
+      if (isValidRc(nr, nc)) {
+        const p = board[rcToIdx(nr, nc)];
+        if (p && p.color === byColor && p.type === PIECE_TYPES.KING) return true;
+      }
+    }
+  }
+
+  // Orthogonal rays (Rook / Queen)
+  const orthoDirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  for (const [dr, dc] of orthoDirs) {
+    let nr = tr + dr;
+    let nc = tc + dc;
+    while (isValidRc(nr, nc)) {
+      const p = board[rcToIdx(nr, nc)];
+      if (p) {
+        if (p.color === byColor && (p.type === PIECE_TYPES.ROOK || p.type === PIECE_TYPES.QUEEN)) {
+          return true;
+        }
+        break;
+      }
+      nr += dr;
+      nc += dc;
+    }
+  }
+
+  // Diagonal rays (Bishop / Queen)
+  const diagDirs = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+  for (const [dr, dc] of diagDirs) {
+    let nr = tr + dr;
+    let nc = tc + dc;
+    while (isValidRc(nr, nc)) {
+      const p = board[rcToIdx(nr, nc)];
+      if (p) {
+        if (p.color === byColor && (p.type === PIECE_TYPES.BISHOP || p.type === PIECE_TYPES.QUEEN)) {
+          return true;
+        }
+        break;
+      }
+      nr += dr;
+      nc += dc;
+    }
+  }
+
+  return false;
+}
+
+function isKingInCheck(board, color) {
+  const kingIdx = findKingIndex(board, color);
+  if (kingIdx === -1) return false;
+  return isSquareAttacked(board, kingIdx, opponentColor(color));
+}
+
+/**
+ * Generates pseudo-legal moves for a piece at `fromIdx` (before King-safety filtering).
+ */
+function generatePseudoMovesForPiece(board, fromIdx, enPassantTarget) {
+  const piece = board[fromIdx];
+  if (!piece || piece.detainedTurns > 0) return [];
+
+  const { r, c } = idxToRc(fromIdx);
+  const moves = [];
+  const enemy = opponentColor(piece.color);
+
+  if (piece.type === PIECE_TYPES.PAWN) {
+    const dir = piece.color === COLORS.WHITE ? -1 : 1;
+    const startRow = piece.color === COLORS.WHITE ? 6 : 1;
+    const promoRow = piece.color === COLORS.WHITE ? 0 : 7;
+
+    // 1-step forward
+    const r1 = r + dir;
+    if (isValidRc(r1, c)) {
+      const to1 = rcToIdx(r1, c);
+      if (!board[to1]) {
+        moves.push({
+          from: fromIdx,
+          to: to1,
+          isDoublePush: false,
+          isPromotion: r1 === promoRow,
+        });
+        // 2-step forward from starting pawn rank
+        const r2 = r + dir * 2;
+        if (r === startRow && !piece.hasMoved && isValidRc(r2, c)) {
+          const to2 = rcToIdx(r2, c);
+          if (!board[to2]) {
+            moves.push({
+              from: fromIdx,
+              to: to2,
+              isDoublePush: true,
+              isPromotion: false,
+            });
+          }
+        }
+      }
+    }
+
+    // Diagonal captures & en passant
+    for (const dc of [-1, 1]) {
+      const nc = c + dc;
+      if (!isValidRc(r1, nc)) continue;
+      const toCap = rcToIdx(r1, nc);
+      const target = board[toCap];
+      if (target && target.color === enemy) {
+        moves.push({
+          from: fromIdx,
+          to: toCap,
+          capture: target,
+          isPromotion: r1 === promoRow,
+        });
+      } else if (enPassantTarget !== null && toCap === enPassantTarget) {
+        const epVictimIdx = rcToIdx(r, nc);
+        const epVictim = board[epVictimIdx];
+        if (epVictim && epVictim.color === enemy && epVictim.type === PIECE_TYPES.PAWN) {
+          moves.push({
+            from: fromIdx,
+            to: toCap,
+            isEnPassant: true,
+            epVictimIdx,
+            capture: epVictim,
+            isPromotion: false,
+          });
+        }
+      }
+    }
+    return moves;
+  }
+
+  if (piece.type === PIECE_TYPES.KNIGHT) {
+    const deltas = [
+      [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+      [1, -2], [1, 2], [2, -1], [2, 1],
+    ];
+    for (const [dr, dc] of deltas) {
+      const nr = r + dr;
+      const nc = c + dc;
+      if (!isValidRc(nr, nc)) continue;
+      const to = rcToIdx(nr, nc);
+      const target = board[to];
+      if (!target || target.color === enemy) {
+        moves.push({ from: fromIdx, to, capture: target || null });
+      }
+    }
+    return moves;
+  }
+
+  if (piece.type === PIECE_TYPES.BISHOP || piece.type === PIECE_TYPES.ROOK || piece.type === PIECE_TYPES.QUEEN) {
+    const dirs = [];
+    if (piece.type === PIECE_TYPES.BISHOP || piece.type === PIECE_TYPES.QUEEN) {
+      dirs.push([-1, -1], [-1, 1], [1, -1], [1, 1]);
+    }
+    if (piece.type === PIECE_TYPES.ROOK || piece.type === PIECE_TYPES.QUEEN) {
+      dirs.push([-1, 0], [1, 0], [0, -1], [0, 1]);
+    }
+    for (const [dr, dc] of dirs) {
+      let nr = r + dr;
+      let nc = c + dc;
+      while (isValidRc(nr, nc)) {
+        const to = rcToIdx(nr, nc);
+        const target = board[to];
+        if (!target) {
+          moves.push({ from: fromIdx, to, capture: null });
+        } else {
+          if (target.color === enemy) {
+            moves.push({ from: fromIdx, to, capture: target });
+          }
+          break;
+        }
+        nr += dr;
+        nc += dc;
+      }
+    }
+    return moves;
+  }
+
+  if (piece.type === PIECE_TYPES.KING) {
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (dr === 0 && dc === 0) continue;
+        const nr = r + dr;
+        const nc = c + dc;
+        if (!isValidRc(nr, nc)) continue;
+        const to = rcToIdx(nr, nc);
+        const target = board[to];
+        if (!target || target.color === enemy) {
+          moves.push({ from: fromIdx, to, capture: target || null });
+        }
+      }
+    }
+
+    // Castling
+    const homeRow = piece.color === COLORS.WHITE ? 7 : 0;
+    if (r === homeRow && c === 4 && !piece.hasMoved && !isKingInCheck(board, piece.color)) {
+      // Kingside (to g1/g8, rook at h1/h8)
+      const kRookIdx = rcToIdx(homeRow, 7);
+      const kRook = board[kRookIdx];
+      if (
+        kRook &&
+        kRook.color === piece.color &&
+        kRook.type === PIECE_TYPES.ROOK &&
+        !kRook.hasMoved &&
+        !board[rcToIdx(homeRow, 5)] &&
+        !board[rcToIdx(homeRow, 6)] &&
+        !isSquareAttacked(board, rcToIdx(homeRow, 5), enemy) &&
+        !isSquareAttacked(board, rcToIdx(homeRow, 6), enemy)
+      ) {
+        moves.push({
+          from: fromIdx,
+          to: rcToIdx(homeRow, 6),
+          castle: 'king',
+          rookFrom: kRookIdx,
+          rookTo: rcToIdx(homeRow, 5),
+        });
+      }
+
+      // Queenside (to c1/c8, rook at a1/a8)
+      const qRookIdx = rcToIdx(homeRow, 0);
+      const qRook = board[qRookIdx];
+      if (
+        qRook &&
+        qRook.color === piece.color &&
+        qRook.type === PIECE_TYPES.ROOK &&
+        !qRook.hasMoved &&
+        !board[rcToIdx(homeRow, 1)] &&
+        !board[rcToIdx(homeRow, 2)] &&
+        !board[rcToIdx(homeRow, 3)] &&
+        !isSquareAttacked(board, rcToIdx(homeRow, 3), enemy) &&
+        !isSquareAttacked(board, rcToIdx(homeRow, 2), enemy)
+      ) {
+        moves.push({
+          from: fromIdx,
+          to: rcToIdx(homeRow, 2),
+          castle: 'queen',
+          rookFrom: qRookIdx,
+          rookTo: rcToIdx(homeRow, 3),
+        });
+      }
+    }
+  }
+
+  return moves;
+}
+
+/**
+ * Simulates moving a piece AND resolving any Snake/Ladder portal warp.
+ * Returns { nextBoard, landedIdx, portalUsed, warpCapture, blockedPortal }.
+ */
+function simulateMoveOnBoard(board, move, portals = [], promotionType = PIECE_TYPES.QUEEN) {
+  const nextBoard = cloneBoard(board);
+  const moving = { ...nextBoard[move.from], hasMoved: true };
+  nextBoard[move.from] = null;
+
+  if (move.isEnPassant && move.epVictimIdx !== undefined) {
+    nextBoard[move.epVictimIdx] = null;
+  }
+
+  if (move.castle) {
+    const rook = { ...nextBoard[move.rookFrom], hasMoved: true };
+    nextBoard[move.rookFrom] = null;
+    nextBoard[move.rookTo] = rook;
+  }
+
+  if (move.isPromotion) {
+    moving.type = promotionType || PIECE_TYPES.QUEEN;
+  }
+
+  nextBoard[move.to] = moving;
+
+  let landedIdx = move.to;
+  let portalUsed = null;
+  let warpCapture = null;
+  let blockedPortal = null;
+
+  const portal = portals.find((p) => p.from === move.to);
+  if (portal) {
+    const destPiece = nextBoard[portal.to];
+    if (!destPiece || (destPiece.color !== moving.color && destPiece.type !== PIECE_TYPES.KING)) {
+      warpCapture = destPiece ? { ...destPiece } : null;
+      nextBoard[move.to] = null;
+      nextBoard[portal.to] = moving;
+      landedIdx = portal.to;
+      portalUsed = portal;
+
+      // Check pawn promotion if warped directly onto final rank
+      const { r: finalR } = idxToRc(landedIdx);
+      const promoRow = moving.color === COLORS.WHITE ? 0 : 7;
+      if (moving.type === PIECE_TYPES.PAWN && finalR === promoRow) {
+        moving.type = promotionType || PIECE_TYPES.QUEEN;
+      }
+    } else {
+      blockedPortal = portal;
+    }
+  }
+
+  return { nextBoard, landedIdx, portalUsed, warpCapture, blockedPortal };
+}
+
+/**
+ * Generates all strictly legal moves for `color` taking into account check safety after portal warps.
+ */
+function getLegalMoves(board, color, enPassantTarget = null, portals = []) {
+  const legal = [];
+  for (let i = 0; i < 64; i++) {
+    const piece = board[i];
+    if (!piece || piece.color !== color) continue;
+    const pseudo = generatePseudoMovesForPiece(board, i, enPassantTarget);
+    for (const move of pseudo) {
+      // Never allow capturing a King directly (defensive invariant)
+      if (move.capture && move.capture.type === PIECE_TYPES.KING) continue;
+
+      const sim = simulateMoveOnBoard(board, move, portals);
+      if (!isKingInCheck(sim.nextBoard, color)) {
+        legal.push({
+          ...move,
+          landedIdx: sim.landedIdx,
+          portalUsed: sim.portalUsed,
+          warpCapture: sim.warpCapture,
+          blockedPortal: sim.blockedPortal,
+        });
+      }
+    }
+  }
+  return legal;
+}
+
+function getLegalMovesForSquare(board, fromIdx, color, enPassantTarget = null, portals = []) {
+  return getLegalMoves(board, color, enPassantTarget, portals).filter((m) => m.from === fromIdx);
+}
+
+Object.assign(__exports, { opponentColor, createInitialChessBoard, cloneBoard, findKingIndex, isSquareAttacked, isKingInCheck, simulateMoveOnBoard, getLegalMoves, getLegalMovesForSquare });
+});
+
+__define('src/engine/conway.js', function (__exports, __require) {
+/**
+ * Conway's Game of Life (B3/S23) cellular bio-terrain simulation
+ * and tactical board integration.
+ */
+const { PIECE_TYPES } = __require('src/engine/constants.js');
+const { idxToRc, rcToIdx, isValidRc } = __require('src/engine/boardLayout.js');
+function countLivingNeighbors(grid, idx) {
+  const { r, c } = idxToRc(idx);
+  let count = 0;
+  for (let dr = -1; dr <= 1; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      if (dr === 0 && dc === 0) continue;
+      const nr = r + dr;
+      const nc = c + dc;
+      if (isValidRc(nr, nc) && grid[rcToIdx(nr, nc)]) {
+        count++;
+      }
+    }
+  }
+  return count;
+}
+
+/**
+ * Pure B3/S23 Conway step.
+ */
+function computeNextConwayGrid(grid) {
+  const next = new Array(64).fill(false);
+  for (let i = 0; i < 64; i++) {
+    const alive = grid[i];
+    const neighbors = countLivingNeighbors(grid, i);
+    if (alive) {
+      next[i] = neighbors === 2 || neighbors === 3;
+    } else {
+      next[i] = neighbors === 3;
+    }
+  }
+  return next;
+}
+
+/**
+ * Predicts next generation transition status for every square (used for UI Bio-Lens & AI).
+ * Returns array of 'birth' | 'survive' | 'death' | 'dead'.
+ */
+function getConwayPreview(grid) {
+  const next = computeNextConwayGrid(grid);
+  const statuses = new Array(64);
+  for (let i = 0; i < 64; i++) {
+    if (!grid[i] && next[i]) statuses[i] = 'birth';
+    else if (grid[i] && next[i]) statuses[i] = 'survive';
+    else if (grid[i] && !next[i]) statuses[i] = 'death';
+    else statuses[i] = 'dead';
+  }
+  return { nextGrid: next, statuses };
+}
+
+/**
+ * Runs one full Conway round, generating Bio-Blooms on births,
+ * Food/Legacy yields for pieces on living tiles, and Bio-Attrition on deaths.
+ */
+function applyConwayRound(conwayGrid, bloomGrid, board, players) {
+  const { nextGrid, statuses } = getConwayPreview(conwayGrid);
+  const nextBlooms = [...bloomGrid];
+  let births = 0;
+  let deaths = 0;
+  let livingCount = 0;
+
+  const gains = {
+    white: { food: 0, gold: 0, legacy: 0, attrition: 0 },
+    black: { food: 0, gold: 0, legacy: 0, attrition: 0 },
+  };
+
+  for (let i = 0; i < 64; i++) {
+    const status = statuses[i];
+    if (nextGrid[i]) livingCount++;
+
+    if (status === 'birth') {
+      births++;
+      nextBlooms[i] = true;
+    } else if (status === 'death') {
+      deaths++;
+      nextBlooms[i] = false;
+    }
+
+    const piece = board[i];
+    if (!piece) continue;
+
+    const owner = piece.color;
+    const pState = players[owner];
+
+    if (nextGrid[i]) {
+      const foodBonus = pState.milestone === 'scholar' ? 4 : 3;
+      pState.resources.food += foodBonus;
+      gains[owner].food += foodBonus;
+      if (pState.milestone === 'scholar') {
+        pState.legacy += 2;
+        gains[owner].legacy += 2;
+      }
+    } else if (status === 'death' && piece.type !== PIECE_TYPES.KING) {
+      // Overcrowding or starvation drain on non-King pieces
+      if (pState.resources.food >= 5) {
+        pState.resources.food -= 5;
+      } else {
+        const deficit = 5 - pState.resources.food;
+        pState.resources.food = 0;
+        pState.resources.gold -= deficit;
+      }
+      gains[owner].attrition += 5;
+    }
+  }
+
+  return {
+    nextGrid,
+    nextBlooms,
+    births,
+    deaths,
+    livingCount,
+    gains,
+  };
+}
+
+Object.assign(__exports, { countLivingNeighbors, computeNextConwayGrid, getConwayPreview, applyConwayRound });
+});
+
+__define('src/engine/economy.js', function (__exports, __require) {
+/**
+ * Economic, Empire, Monopoly, and Game of Life mechanics for Chrono-Crown.
+ */
+const { AGES, BUILDING_COSTS, COLORS, DISTRICT_GROUPS, LIFE_CAREERS, LIFE_MILESTONES, PIECE_TYPES, RECRUIT_SPECS, WONDER_COST } = __require('src/engine/constants.js');
+const { idxToRc } = __require('src/engine/boardLayout.js');
+function canAfford(resources, cost) {
+  return (
+    resources.food >= (cost.food || 0) &&
+    resources.wood >= (cost.wood || 0) &&
+    resources.gold >= (cost.gold || 0) &&
+    resources.stone >= (cost.stone || 0)
+  );
+}
+
+function spendResources(resources, cost) {
+  resources.food -= cost.food || 0;
+  resources.wood -= cost.wood || 0;
+  resources.gold -= cost.gold || 0;
+  resources.stone -= cost.stone || 0;
+}
+
+function addResources(resources, delta) {
+  resources.food += delta.food || 0;
+  resources.wood += delta.wood || 0;
+  resources.gold += delta.gold || 0;
+  resources.stone += delta.stone || 0;
+}
+
+function scaleCost(cost, multiplier) {
+  return {
+    food: Math.round((cost.food || 0) * multiplier),
+    wood: Math.round((cost.wood || 0) * multiplier),
+    gold: Math.round((cost.gold || 0) * multiplier),
+    stone: Math.round((cost.stone || 0) * multiplier),
+  };
+}
+
+function getAgeMeta(ageId) {
+  return AGES[Math.max(0, Math.min(AGES.length - 1, ageId - 1))];
+}
+
+function getAgeAdvanceCost(player) {
+  if (player.age >= 4) return null;
+  const nextAge = AGES[player.age]; // age is 1-based, so index `player.age` is next tier
+  const discount = player.career === 'academy' ? 1 - LIFE_CAREERS.academy.ageDiscount : 1;
+  return scaleCost(nextAge.cost, discount);
+}
+
+function getPropertyBuyPrice(player, tile) {
+  if (!tile || (tile.kind !== 'deed' && tile.kind !== 'railroad')) return 0;
+  const discount = player.career === 'merchant' ? 1 - LIFE_CAREERS.merchant.propertyDiscount : 1;
+  return Math.round(tile.price * discount);
+}
+
+function getBuildingUpgradeCost(player, targetLevel) {
+  const base = targetLevel === 1 ? BUILDING_COSTS.outpost : BUILDING_COSTS.citadel;
+  const mult = player.milestone === 'architect' ? 0.75 : 1;
+  return {
+    ...scaleCost(base, mult),
+    minAge: base.minAge,
+  };
+}
+
+function getWonderCost(player) {
+  const mult = player.milestone === 'architect' ? 0.75 : 1;
+  return scaleCost(WONDER_COST, mult);
+}
+
+function countOwnedInGroup(tiles, groupId, color) {
+  return tiles.filter((t) => t.group === groupId && t.owner === color && !t.mortgaged).length;
+}
+
+function countAllOwnedInGroup(tiles, groupId, color) {
+  return tiles.filter((t) => t.group === groupId && t.owner === color).length;
+}
+
+function hasFullMonopoly(tiles, groupId, color) {
+  const meta = DISTRICT_GROUPS[groupId];
+  if (!meta || groupId === 'railroad') return false;
+  return countAllOwnedInGroup(tiles, groupId, color) >= meta.size;
+}
+
+/**
+ * Computes the current Gold rent due when an opponent lands on `tile`.
+ */
+function calculateRent(tiles, tile, ownerPlayer) {
+  if (!tile || !tile.owner || tile.mortgaged) return 0;
+  const ageMeta = getAgeMeta(ownerPlayer.age);
+
+  if (tile.kind === 'railroad') {
+    const ownedRails = countOwnedInGroup(tiles, 'railroad', tile.owner);
+    return Math.round(tile.baseRent * Math.max(1, ownedRails) * ageMeta.rentMultiplier);
+  }
+
+  if (tile.kind !== 'deed') return 0;
+
+  let setMult = 1;
+  if (tile.group === 'crown') {
+    const count = countOwnedInGroup(tiles, 'crown', tile.owner);
+    if (count === 2) setMult = 1.5;
+    else if (count === 3) setMult = 2.0;
+    else if (count >= 4) setMult = 2.5;
+  } else if (hasFullMonopoly(tiles, tile.group, tile.owner)) {
+    setMult = 2.0;
+  }
+
+  let buildMult = 1;
+  if (tile.level === 1) buildMult = 1.65;
+  else if (tile.level === 2) buildMult = 2.4;
+
+  return Math.round(tile.baseRent * setMult * buildMult * ageMeta.rentMultiplier);
+}
+
+/**
+ * Collects passive Age resources and unit/territory yields at the start of `color`'s turn.
+ */
+function collectTurnIncome(state, color) {
+  const player = state.players[color];
+  const ageMeta = getAgeMeta(player.age);
+  const delta = { ...ageMeta.passive };
+
+  let pieceBonusWood = 0;
+  let pieceBonusStone = 0;
+  let pieceBonusGold = 0;
+  let pieceBonusFood = 0;
+
+  for (let i = 0; i < 64; i++) {
+    const p = state.board[i];
+    const tile = state.tiles[i];
+
+    if (tile.owner === color && !tile.mortgaged) {
+      if (tile.group === 'crown') pieceBonusGold += 4;
+      if (tile.level >= 1) pieceBonusGold += tile.level * 3;
+    }
+
+    if (!p || p.color !== color) continue;
+
+    if (p.type === PIECE_TYPES.PAWN && tile.kind === 'deed') {
+      pieceBonusFood += 1;
+    } else if ((p.type === PIECE_TYPES.KNIGHT || p.type === PIECE_TYPES.BISHOP) && tile.kind !== 'heartland') {
+      pieceBonusWood += 2;
+    } else if (p.type === PIECE_TYPES.ROOK || p.type === PIECE_TYPES.QUEEN) {
+      if (tile.kind === 'quarry') pieceBonusStone += 4;
+      else pieceBonusStone += 1;
+    }
+  }
+
+  delta.food += pieceBonusFood;
+  delta.wood += pieceBonusWood;
+  delta.gold += pieceBonusGold;
+  delta.stone += pieceBonusStone;
+
+  addResources(player.resources, delta);
+
+  let legacyGain = 0;
+  if (player.milestone === 'architect') {
+    legacyGain = 4;
+    player.legacy += legacyGain;
+  }
+
+  return { delta, legacyGain };
+}
+
+/**
+ * Returns total liquidatable Gold available via unmortgaged properties & surplus resources.
+ */
+function getNetWorth(state, color) {
+  const player = state.players[color];
+  let total = player.resources.gold;
+  total += Math.floor((player.resources.food + player.resources.wood + player.resources.stone) / 2);
+
+  for (const tile of state.tiles) {
+    if (tile.owner === color) {
+      if (!tile.mortgaged) {
+        total += Math.floor(tile.price * 0.5);
+      }
+      total += tile.level * 20;
+    }
+  }
+  return total;
+}
+
+/**
+ * Attempts to cover a negative Gold balance by mortgaging properties and liquidating surplus stock.
+ * Returns { covered, events } where `covered === false` indicates Monopoly Bankruptcy!
+ */
+function resolveDebtOrBankruptcy(state, color) {
+  const player = state.players[color];
+  const events = [];
+
+  if (player.resources.gold >= 0) {
+    return { covered: true, events };
+  }
+
+  // First, check Legacy Estate Shield (once per match if player has >= 25 Legacy)
+  if (!player.usedLifeShield && player.legacy >= 25 && player.resources.gold < 0) {
+    player.usedLifeShield = true;
+    player.legacy -= 15;
+    const rescue = Math.min(45, Math.abs(player.resources.gold) + 15);
+    player.resources.gold += rescue;
+    events.push(`Life Estate Shield rescued ${color} (+${rescue}g, -15 Legacy)`);
+    if (player.resources.gold >= 0) return { covered: true, events };
+  }
+
+  // Mortgage unmortgaged owned properties (lowest value first)
+  const owned = state.tiles
+    .filter((t) => t.owner === color && !t.mortgaged)
+    .sort((a, b) => a.price - b.price);
+
+  for (const tile of owned) {
+    if (player.resources.gold >= 0) break;
+    const salvage = Math.floor(tile.price * 0.5) + tile.level * 15;
+    tile.mortgaged = true;
+    tile.level = 0;
+    player.resources.gold += salvage;
+    events.push(`Mortgaged ${tile.name} (+${salvage}g)`);
+  }
+
+  // Liquidate commodities at 2:1 emergency market rate
+  for (const resKey of ['food', 'wood', 'stone']) {
+    if (player.resources.gold >= 0) break;
+    const needed = Math.abs(player.resources.gold);
+    const maxExchange = Math.floor(player.resources[resKey] / 2);
+    if (maxExchange > 0) {
+      const gained = Math.min(needed, maxExchange);
+      player.resources[resKey] -= gained * 2;
+      player.resources.gold += gained;
+      events.push(`Liquidated ${gained * 2} ${resKey} (+${gained}g)`);
+    }
+  }
+
+  return {
+    covered: player.resources.gold >= 0,
+    events,
+  };
+}
+
+/**
+ * Triggers a Game of Life Payday for `color`.
+ */
+function triggerPayday(state, color) {
+  const player = state.players[color];
+  const career = LIFE_CAREERS[player.career || 'merchant'];
+
+  let goldGain = career.paydayGold;
+  const foodGain = career.paydayFood;
+  let legacyGain = career.legacyPerPayday;
+
+  if (player.milestone === 'industrialist') {
+    const completedSets = Object.keys(DISTRICT_GROUPS).filter(
+      (g) => g !== 'railroad' && hasFullMonopoly(state.tiles, g, color)
+    ).length;
+    const rails = countAllOwnedInGroup(state.tiles, 'railroad', color);
+    goldGain += completedSets * 18 + rails * 10;
+  }
+
+  player.resources.gold += goldGain;
+  player.resources.food += foodGain;
+  player.legacy += legacyGain;
+  player.paydaysCompleted += 1;
+
+  return { goldGain, foodGain, legacyGain };
+}
+
+/**
+ * Counts how many pieces of `type` `color` currently has on the board.
+ */
+function countPiecesOfType(board, color, type) {
+  let count = 0;
+  for (const p of board) {
+    if (p && p.color === color && p.type === type) count++;
+  }
+  return count;
+}
+
+/**
+ * Finds valid deployment squares on the player's home two ranks for Age of Empires recruiting.
+ */
+function getEmptyHomeRankSquares(state, color) {
+  const validRows = color === COLORS.WHITE ? [6, 7] : [0, 1];
+  const squares = [];
+  for (let i = 0; i < 64; i++) {
+    const { r } = idxToRc(i);
+    if (
+      validRows.includes(r) &&
+      !state.board[i] &&
+      i !== state.players.white.wonderIdx &&
+      i !== state.players.black.wonderIdx
+    ) {
+      squares.push(i);
+    }
+  }
+  return squares;
+}
+
+function getRecruitSquares(state, color) {
+  return getEmptyHomeRankSquares(state, color);
+}
+
+function getWonderSquares(state, color) {
+  return getEmptyHomeRankSquares(state, color);
+}
+
+function canBuildWonder(state, color) {
+  const player = state.players[color];
+  if (player.age < 4 || player.wonderIdx !== null) return false;
+  const cost = getWonderCost(player);
+  if (!canAfford(player.resources, cost)) return false;
+  return getWonderSquares(state, color).length > 0;
+}
+
+function getUpgradeableTiles(state, color) {
+  const player = state.players[color];
+  const results = [];
+  for (const tile of state.tiles) {
+    if (tile.owner !== color || tile.kind !== 'deed' || tile.mortgaged) continue;
+    const isSetComplete =
+      tile.group === 'crown'
+        ? countOwnedInGroup(state.tiles, 'crown', color) >= 2
+        : hasFullMonopoly(state.tiles, tile.group, color);
+    if (!isSetComplete) continue;
+
+    if (tile.level === 0) {
+      const cost = getBuildingUpgradeCost(player, 1);
+      if (player.age >= cost.minAge && canAfford(player.resources, cost)) {
+        results.push({ tile, nextLevel: 1, cost });
+      }
+    } else if (tile.level === 1) {
+      const cost = getBuildingUpgradeCost(player, 2);
+      if (player.age >= cost.minAge && canAfford(player.resources, cost)) {
+        results.push({ tile, nextLevel: 2, cost });
+      }
+    }
+  }
+  return results;
+}
+
+function getRecruitOptions(state, color) {
+  const player = state.players[color];
+  const deploySquares = getRecruitSquares(state, color);
+  if (deploySquares.length === 0) return [];
+
+  return Object.values(RECRUIT_SPECS).map((spec) => {
+    const alive = countPiecesOfType(state.board, color, spec.type);
+    const unlocked = player.age >= spec.minAge;
+    const underCap = alive < spec.maxAlive;
+    const affordable = canAfford(player.resources, spec.cost);
+    return {
+      ...spec,
+      alive,
+      unlocked,
+      underCap,
+      affordable,
+      canRecruit: unlocked && underCap && affordable && deploySquares.length > 0,
+    };
+  });
+}
+
+function computeOverallEmpireScore(state, color) {
+  const player = state.players[color];
+  let material = 0;
+  const vals = { p: 10, n: 32, b: 33, r: 50, q: 90, k: 0 };
+  for (const p of state.board) {
+    if (p && p.color === color) material += vals[p.type] || 0;
+  }
+  const deeds = state.tiles.filter((t) => t.owner === color && !t.mortgaged).length;
+  return (
+    material +
+    getNetWorth(state, color) +
+    player.age * 60 +
+    player.legacy * 2 +
+    deeds * 25 +
+    (player.wonderIdx !== null ? 150 : 0)
+  );
+}
+
+Object.assign(__exports, { canAfford, spendResources, addResources, scaleCost, getAgeMeta, getAgeAdvanceCost, getPropertyBuyPrice, getBuildingUpgradeCost, getWonderCost, countOwnedInGroup, countAllOwnedInGroup, hasFullMonopoly, calculateRent, collectTurnIncome, getNetWorth, resolveDebtOrBankruptcy, triggerPayday, countPiecesOfType, getRecruitSquares, getWonderSquares, canBuildWonder, getUpgradeableTiles, getRecruitOptions, computeOverallEmpireScore });
+});
+
+__define('src/engine/gameEngine.js', function (__exports, __require) {
+/**
+ * Master Game Engine & State Machine for Chrono-Crown.
+ * Coordinates Chess, Age of Empires, Monopoly, Snakes & Ladders, and Game of Life.
+ */
+const { AGES, COLORS, FATE_CARDS, INITIAL_RESOURCES, LEGACY_SUPREMACY_TARGET, LIFE_CAREERS, LIFE_MILESTONES, MILESTONE_UNLOCK_ROUND, PAYDAY_INTERVAL_ROUNDS, PIECE_NAMES, PIECE_TYPES, RECRUIT_SPECS, WONDER_COUNTDOWN_ROUNDS } = __require('src/engine/constants.js');
+const { createBoardTiles, createInitialConwayGrid, createPortals, idxToAlg } = __require('src/engine/boardLayout.js');
+const { createInitialChessBoard, getLegalMoves, isKingInCheck, opponentColor, simulateMoveOnBoard } = __require('src/engine/chessRules.js');
+const { applyConwayRound } = __require('src/engine/conway.js');
+const { calculateRent, canAfford, canBuildWonder, collectTurnIncome, computeOverallEmpireScore, getAgeAdvanceCost, getAgeMeta, getBuildingUpgradeCost, getPropertyBuyPrice, getRecruitSquares, getWonderCost, getWonderSquares, countPiecesOfType, resolveDebtOrBankruptcy, spendResources, triggerPayday, hasFullMonopoly, countOwnedInGroup } = __require('src/engine/economy.js');
+function createSeededRng(seed) {
+  let s = (seed >>> 0) || 123456789;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function createInitialPlayer(color) {
+  return {
+    color,
+    age: 1,
+    resources: { ...INITIAL_RESOURCES },
+    career: null,
+    milestone: null,
+    legacy: 0,
+    pardons: 0,
+    usedLifeShield: false,
+    wonderIdx: null,
+    wonderRoundsLeft: 0,
+    sowedBioThisTurn: false,
+    recruitedThisTurn: false,
+    paydaysCompleted: 0,
+  };
+}
+
+function createInitialGameState(options = {}) {
+  const seed = options.seed ?? Date.now();
+  const rng = createSeededRng(seed);
+  const portalMode = options.portalMode || 'balanced';
+
+  const state = {
+    mode: options.mode || 'ai', // 'ai' | 'local'
+    aiColor: options.aiColor || COLORS.BLACK,
+    aiDifficulty: options.aiDifficulty || 'tactician',
+    portalMode,
+    seed,
+    rngCalls: 0,
+    turn: COLORS.WHITE,
+    round: 1,
+    ply: 0,
+    phase: 'choose_career',
+    board: createInitialChessBoard(),
+    tiles: createBoardTiles(),
+    portals: createPortals(portalMode, rng),
+    conwayGrid: createInitialConwayGrid(),
+    bloomGrid: new Array(64).fill(false),
+    enPassantTarget: null,
+    lastMove: null,
+    inCheck: { white: false, black: false },
+    pendingDeedOffer: null,
+    pendingFateCard: null,
+    winner: null,
+    winReason: null,
+    winSummary: null,
+    players: {
+      white: createInitialPlayer(COLORS.WHITE),
+      black: createInitialPlayer(COLORS.BLACK),
+    },
+    nextPieceSeq: 100,
+    fateDeckIdx: Math.floor(rng() * FATE_CARDS.length),
+    history: [],
+    undoStack: [],
+    lastEvents: [],
+  };
+
+  addLog(state, 'system', 'Chrono-Crown match initialized. Choose your starting Life Path!');
+  return state;
+}
+
+function cloneStateForSnapshot(state) {
+  const { undoStack, ...rest } = state;
+  return JSON.parse(JSON.stringify(rest));
+}
+
+function pushUndoSnapshot(state) {
+  const snap = cloneStateForSnapshot(state);
+  state.undoStack.push(snap);
+  if (state.undoStack.length > 24) {
+    state.undoStack.shift();
+  }
+}
+
+function undoLastSnapshot(state) {
+  if (!state.undoStack || state.undoStack.length === 0) return null;
+  const restored = state.undoStack.pop();
+  restored.undoStack = state.undoStack;
+  return restored;
+}
+
+function addLog(state, category, text) {
+  state.history.unshift({
+    round: state.round,
+    turn: state.turn,
+    category,
+    text,
+  });
+  if (state.history.length > 60) {
+    state.history.length = 60;
+  }
+}
+
+function endGame(state, winner, winReason, winSummary) {
+  state.phase = 'game_over';
+  state.winner = winner;
+  state.winReason = winReason;
+  state.winSummary = winSummary;
+  state.pendingDeedOffer = null;
+  addLog(state, 'victory', winSummary);
+}
+
+function chooseCareer(state, color, careerId) {
+  if (state.phase !== 'choose_career' || state.turn !== color) return false;
+  const spec = LIFE_CAREERS[careerId];
+  if (!spec) return false;
+  const player = state.players[color];
+  if (player.career) return false;
+
+  player.career = careerId;
+  player.resources.gold += spec.startGoldDelta;
+  state.phase = 'action_and_move';
+  addLog(state, 'life', `${cap(color)} chose ${spec.name} (${spec.startGoldDelta >= 0 ? '+' : ''}${spec.startGoldDelta}g).`);
+  return true;
+}
+
+function chooseMilestone(state, color, milestoneId) {
+  if (state.phase !== 'choose_milestone' || state.turn !== color) return false;
+  const spec = LIFE_MILESTONES[milestoneId];
+  if (!spec) return false;
+  const player = state.players[color];
+  if (player.milestone) return false;
+
+  player.milestone = milestoneId;
+  player.legacy += 10;
+  state.phase = 'action_and_move';
+  addLog(state, 'life', `${cap(color)} adopted Dynasty Milestone: ${spec.name} (+10 Legacy).`);
+  return true;
+}
+
+function advancePlayerAge(state, color) {
+  if (state.phase !== 'action_and_move' || state.turn !== color) return { ok: false, reason: 'Invalid phase' };
+  const player = state.players[color];
+  if (player.age >= 4) return { ok: false, reason: 'Already in Imperial Age' };
+
+  const cost = getAgeAdvanceCost(player);
+  if (!canAfford(player.resources, cost)) {
+    return { ok: false, reason: 'Insufficient resources' };
+  }
+
+  spendResources(player.resources, cost);
+  player.age += 1;
+  player.legacy += player.age * 5;
+  const ageMeta = getAgeMeta(player.age);
+  addLog(state, 'empire', `${cap(color)} advanced to ${ageMeta.name} (+${player.age * 5} Legacy)!`);
+  return { ok: true, ageMeta };
+}
+
+function recruitPiece(state, color, pieceType, targetIdx) {
+  if (state.phase !== 'action_and_move' || state.turn !== color) return { ok: false, reason: 'Invalid phase' };
+  const player = state.players[color];
+  if (player.recruitedThisTurn) return { ok: false, reason: 'Already recruited this turn' };
+
+  const spec = RECRUIT_SPECS[pieceType];
+  if (!spec) return { ok: false, reason: 'Unknown unit' };
+  if (player.age < spec.minAge) return { ok: false, reason: `Requires Age ${spec.minAge}` };
+  if (countPiecesOfType(state.board, color, pieceType) >= spec.maxAlive) {
+    return { ok: false, reason: 'Unit limit reached' };
+  }
+  if (!canAfford(player.resources, spec.cost)) {
+    return { ok: false, reason: 'Insufficient resources' };
+  }
+
+  const validSquares = getRecruitSquares(state, color);
+  if (!validSquares.includes(targetIdx)) {
+    return { ok: false, reason: 'Invalid deployment square' };
+  }
+
+  // Ensure deploying doesn't leave own King in check if currently in check
+  const testBoard = state.board.map((p) => (p ? { ...p } : null));
+  testBoard[targetIdx] = {
+    id: `${color[0]}_rec_${state.nextPieceSeq}`,
+    type: pieceType,
+    color,
+    hasMoved: true,
+    detainedTurns: 0,
+  };
+  if (isKingInCheck(testBoard, color)) {
+    return { ok: false, reason: 'Must resolve King Check first' };
+  }
+
+  spendResources(player.resources, spec.cost);
+  state.board = testBoard;
+  state.nextPieceSeq += 1;
+  player.recruitedThisTurn = true;
+  player.legacy += spec.legacyGain;
+  state.inCheck[opponentColor(color)] = isKingInCheck(state.board, opponentColor(color));
+
+  addLog(
+    state,
+    'empire',
+    `${cap(color)} forged ${spec.name} at ${idxToAlg(targetIdx).toUpperCase()} (+${spec.legacyGain} Legacy).`
+  );
+  return { ok: true };
+}
+
+function upgradeProperty(state, color, tileIdx) {
+  if (state.phase !== 'action_and_move' || state.turn !== color) return { ok: false, reason: 'Invalid phase' };
+  const player = state.players[color];
+  const tile = state.tiles[tileIdx];
+  if (!tile || tile.owner !== color || tile.kind !== 'deed' || tile.mortgaged) {
+    return { ok: false, reason: 'Not an upgradeable deed' };
+  }
+  if (tile.level >= 2) return { ok: false, reason: 'Already at Citadel level' };
+
+  const setReady =
+    tile.group === 'crown'
+      ? countOwnedInGroup(state.tiles, 'crown', color) >= 2
+      : hasFullMonopoly(state.tiles, tile.group, color);
+  if (!setReady) return { ok: false, reason: 'Complete the district monopoly first' };
+
+  const nextLevel = tile.level + 1;
+  const cost = getBuildingUpgradeCost(player, nextLevel);
+  if (player.age < cost.minAge) return { ok: false, reason: `Requires Age ${cost.minAge}` };
+  if (!canAfford(player.resources, cost)) return { ok: false, reason: 'Insufficient resources' };
+
+  spendResources(player.resources, cost);
+  tile.level = nextLevel;
+  const label = nextLevel === 1 ? 'Outpost' : 'Stone Citadel';
+  player.legacy += nextLevel === 1 ? 6 : 12;
+  addLog(state, 'monopoly', `${cap(color)} built ${label} on ${tile.name} (${tile.alg.toUpperCase()}).`);
+  return { ok: true, label };
+}
+
+function unmortgageProperty(state, color, tileIdx) {
+  if (state.phase !== 'action_and_move' || state.turn !== color) return { ok: false, reason: 'Invalid phase' };
+  const player = state.players[color];
+  const tile = state.tiles[tileIdx];
+  if (!tile || tile.owner !== color || !tile.mortgaged) return { ok: false, reason: 'Tile is not mortgaged' };
+
+  const costGold = Math.round(tile.price * 0.55);
+  if (player.resources.gold < costGold) return { ok: false, reason: `Need ${costGold}g` };
+
+  player.resources.gold -= costGold;
+  tile.mortgaged = false;
+  addLog(state, 'monopoly', `${cap(color)} unmortgaged ${tile.name} (-${costGold}g).`);
+  return { ok: true };
+}
+
+function sowBioSeed(state, color, tileIdx) {
+  if (state.phase !== 'action_and_move' || state.turn !== color) return { ok: false, reason: 'Invalid phase' };
+  const player = state.players[color];
+  if (player.sowedBioThisTurn) return { ok: false, reason: 'Already sowed a Bio-Seed this turn' };
+  const cost = { food: 12 };
+  if (!canAfford(player.resources, cost)) return { ok: false, reason: 'Need 12 Food' };
+
+  const r = Math.floor(tileIdx / 8);
+  if (r < 2 || r > 5) return { ok: false, reason: 'Bio-Seeds can only be sowed in frontier ranks 3-6' };
+  if (state.conwayGrid[tileIdx]) return { ok: false, reason: 'Square is already a Living Bio-Tile' };
+
+  spendResources(player.resources, cost);
+  state.conwayGrid[tileIdx] = true;
+  player.sowedBioThisTurn = true;
+  player.legacy += 2;
+  addLog(state, 'life', `${cap(color)} sowed a Living Bio-Cell at ${idxToAlg(tileIdx).toUpperCase()} (-12 Food).`);
+  return { ok: true };
+}
+
+function tradeResourceMarket(state, color, giveKey, receiveKey) {
+  if (state.phase !== 'action_and_move' || state.turn !== color) return { ok: false, reason: 'Invalid phase' };
+  if (giveKey === receiveKey) return { ok: false, reason: 'Pick distinct resources' };
+  const validKeys = ['food', 'wood', 'gold', 'stone'];
+  if (!validKeys.includes(giveKey) || !validKeys.includes(receiveKey)) {
+    return { ok: false, reason: 'Invalid resource' };
+  }
+  const player = state.players[color];
+  const giveAmt = 30;
+  const receiveAmt = giveKey === 'gold' ? 24 : receiveKey === 'gold' ? 16 : 20;
+  if (player.resources[giveKey] < giveAmt) return { ok: false, reason: `Need ${giveAmt} ${giveKey}` };
+
+  player.resources[giveKey] -= giveAmt;
+  player.resources[receiveKey] += receiveAmt;
+  addLog(state, 'empire', `${cap(color)} traded ${giveAmt} ${giveKey} → +${receiveAmt} ${receiveKey}.`);
+  return { ok: true };
+}
+
+function buildGrandWonder(state, color, targetIdx) {
+  if (state.phase !== 'action_and_move' || state.turn !== color) return { ok: false, reason: 'Invalid phase' };
+  if (!canBuildWonder(state, color)) return { ok: false, reason: 'Cannot build Wonder yet' };
+  const validSquares = getWonderSquares(state, color);
+  if (!validSquares.includes(targetIdx)) return { ok: false, reason: 'Invalid Wonder site' };
+
+  const player = state.players[color];
+  const cost = getWonderCost(player);
+  spendResources(player.resources, cost);
+  player.wonderIdx = targetIdx;
+  player.wonderRoundsLeft = WONDER_COUNTDOWN_ROUNDS;
+  player.legacy += 25;
+
+  addLog(
+    state,
+    'empire',
+    `🏛️ ${cap(color)} erected THE GRAND WONDER at ${idxToAlg(targetIdx).toUpperCase()}! (${WONDER_COUNTDOWN_ROUNDS} rounds to Imperial Supremacy!)`
+  );
+  return { ok: true };
+}
+
+function drawAndApplyFateCard(state, color, squareIdx) {
+  const card = FATE_CARDS[state.fateDeckIdx % FATE_CARDS.length];
+  state.fateDeckIdx = (state.fateDeckIdx + 1) % FATE_CARDS.length;
+  const player = state.players[color];
+  const eff = card.effect;
+
+  if (eff.gold) player.resources.gold += eff.gold;
+  if (eff.food) player.resources.food += eff.food;
+  if (eff.wood) player.resources.wood += eff.wood;
+  if (eff.stone) player.resources.stone += eff.stone;
+  if (eff.legacy) player.legacy += eff.legacy;
+  if (eff.pardon) player.pardons += 1;
+
+  if (eff.bioBloom) {
+    const r = Math.floor(squareIdx / 8);
+    const c = squareIdx % 8;
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr >= 2 && nr <= 5 && nc >= 0 && nc < 8) {
+          state.conwayGrid[nr * 8 + nc] = true;
+        }
+      }
+    }
+  }
+
+  if (eff.taxPerProperty) {
+    const ownedCount = state.tiles.filter((t) => t.owner === color).length;
+    const tax = Math.min(eff.cap || 40, ownedCount * eff.taxPerProperty);
+    if (player.pardons > 0 && tax > 0) {
+      player.pardons -= 1;
+      addLog(state, 'life', `${cap(color)} used Sovereign Pardon to waive ${tax}g Guild Inspection tax.`);
+    } else if (tax > 0) {
+      player.resources.gold -= tax;
+    }
+  }
+
+  if (eff.payday) {
+    triggerPayday(state, color);
+  }
+
+  state.pendingFateCard = { card, squareIdx, playerColor: color };
+  addLog(state, 'life', `🃏 Fate Card [${card.title}]: ${card.text}`);
+}
+
+/**
+ * Executes a legal chess move + portal warp + capture + tile effects.
+ */
+function executeChessMove(state, move, promotionType = PIECE_TYPES.QUEEN) {
+  if (state.phase !== 'action_and_move') return { ok: false, reason: 'Invalid phase for move' };
+
+  const color = state.turn;
+  const enemy = opponentColor(color);
+  const player = state.players[color];
+  const enemyPlayer = state.players[enemy];
+
+  const legalMoves = getLegalMoves(state.board, color, state.enPassantTarget, state.portals);
+  const matched = legalMoves.find((m) => m.from === move.from && m.to === move.to);
+  if (!matched) return { ok: false, reason: 'Illegal chess move' };
+
+  const events = [];
+
+  // Decrement existing detention counters for `color`'s pieces before resolving this move's landing
+  for (let i = 0; i < 64; i++) {
+    const p = state.board[i];
+    if (p && p.color === color && p.detainedTurns > 0) {
+      p.detainedTurns -= 1;
+    }
+  }
+
+  const movingPieceBefore = state.board[matched.from];
+  const sim = simulateMoveOnBoard(state.board, matched, state.portals, promotionType);
+
+  state.board = sim.nextBoard;
+  state.lastMove = {
+    from: matched.from,
+    to: matched.to,
+    landedIdx: sim.landedIdx,
+    portalUsed: sim.portalUsed,
+  };
+
+  // En passant target only if double push stopped cleanly without warping
+  if (matched.isDoublePush && !sim.portalUsed) {
+    const midIdx = (matched.from + matched.to) / 2;
+    state.enPassantTarget = midIdx;
+  } else {
+    state.enPassantTarget = null;
+  }
+
+  const moveAlg = `${PIECE_NAMES[movingPieceBefore.type]} ${idxToAlg(matched.from).toUpperCase()}→${idxToAlg(matched.to).toUpperCase()}`;
+  addLog(state, 'chess', `${cap(color)} played ${moveAlg}.`);
+
+  if (sim.portalUsed) {
+    const icon = sim.portalUsed.type === 'ladder' ? '🪜' : '🐍';
+    events.push(sim.portalUsed.type);
+    addLog(
+      state,
+      'portal',
+      `${icon} ${sim.portalUsed.label}! Warped ${idxToAlg(matched.to).toUpperCase()} → ${idxToAlg(sim.landedIdx).toUpperCase()}.`
+    );
+  } else if (sim.blockedPortal) {
+    addLog(
+      state,
+      'portal',
+      `${sim.blockedPortal.label} at ${idxToAlg(matched.to).toUpperCase()} was blocked by occupant.`
+    );
+  }
+
+  // Captures (regular + ambush portal capture)
+  const captures = [];
+  if (matched.capture) captures.push(matched.capture);
+  if (sim.warpCapture) captures.push(sim.warpCapture);
+  if (captures.length > 0) {
+    events.push('capture');
+    const ageBonus = getAgeMeta(player.age).captureGoldBonus;
+    const warlordGold = player.milestone === 'warlord' ? 22 : 0;
+    const warlordLegacy = player.milestone === 'warlord' ? 6 : 2;
+    const totalGold = captures.length * (ageBonus + warlordGold);
+    const totalLegacy = captures.length * warlordLegacy;
+
+    player.resources.gold += totalGold;
+    player.legacy += totalLegacy;
+    state.conwayGrid[sim.landedIdx] = true; // Combat vitality seeds Conway cell
+    addLog(
+      state,
+      'chess',
+      `⚔️ Captured ${captures.map((c) => PIECE_NAMES[c.type]).join(' & ')} (+${totalGold}g, +${totalLegacy} Legacy, Bio-Seed).`
+    );
+  }
+
+  // Promotion Legacy reward
+  const landedPiece = state.board[sim.landedIdx];
+  if (matched.isPromotion || (movingPieceBefore.type === PIECE_TYPES.PAWN && landedPiece.type !== PIECE_TYPES.PAWN)) {
+    player.legacy += 15;
+    events.push('promote');
+    addLog(state, 'life', `👑 Pawn promoted to ${PIECE_NAMES[landedPiece.type]} (+15 Legacy)!`);
+  }
+
+  // Wonder razing check
+  if (enemyPlayer.wonderIdx === sim.landedIdx) {
+    enemyPlayer.wonderIdx = null;
+    enemyPlayer.wonderRoundsLeft = 0;
+    player.resources.gold += 35;
+    player.legacy += 15;
+    events.push('wonder_razed');
+    addLog(state, 'empire', `🔥 ${cap(color)} RAZED ${cap(enemy)}'s Grand Wonder (+35g, +15 Legacy)!`);
+  }
+
+  // Bio-Bloom harvest
+  if (state.bloomGrid[sim.landedIdx]) {
+    state.bloomGrid[sim.landedIdx] = false;
+    player.resources.food += 12;
+    player.resources.gold += 8;
+    player.legacy += 3;
+    events.push('bloom');
+    addLog(state, 'life', `🌿 Harvested Conway Bio-Bloom (+12 Food, +8g, +3 Legacy).`);
+  }
+
+  // Check status update
+  state.inCheck[color] = isKingInCheck(state.board, color);
+  state.inCheck[enemy] = isKingInCheck(state.board, enemy);
+
+  // Instant Checkmate check BEFORE economic offers!
+  const enemyMoves = getLegalMoves(state.board, enemy, state.enPassantTarget, state.portals);
+  if (enemyMoves.length === 0 && state.inCheck[enemy]) {
+    events.push('checkmate');
+    state.lastEvents = events;
+    endGame(
+      state,
+      color,
+      'Royal Checkmate',
+      `♔ CHECKMATE! ${cap(color)} wins by trapping ${cap(enemy)}'s King!`
+    );
+    return { ok: true, events };
+  }
+
+  // Landing tile Monopoly / Special effects
+  const tile = state.tiles[sim.landedIdx];
+  state.pendingFateCard = null;
+
+  if (tile.kind === 'treasury' && tile.cooldownUntilRound <= state.round && state.round > 1) {
+    player.resources.gold += 25;
+    tile.cooldownUntilRound = state.round + 2;
+    addLog(state, 'monopoly', `🏦 Vault Entry at ${tile.alg.toUpperCase()}: +25 Gold.`);
+  } else if (tile.kind === 'quarry' && tile.cooldownUntilRound <= state.round && state.round > 1) {
+    player.resources.stone += 15;
+    tile.cooldownUntilRound = state.round + 2;
+    addLog(state, 'empire', `🪨 Quarry Harvest at ${tile.alg.toUpperCase()}: +15 Stone.`);
+  } else if (tile.kind === 'shrine' && tile.cooldownUntilRound <= state.round) {
+    player.resources.gold += 25;
+    player.resources.food += 10;
+    player.legacy += 5;
+    tile.cooldownUntilRound = state.round + 2;
+    events.push('payday');
+    addLog(state, 'life', `★ ${tile.name}: +25g, +10 Food, +5 Legacy!`);
+  } else if (tile.kind === 'dungeon') {
+    if (player.pardons > 0) {
+      player.pardons -= 1;
+      addLog(state, 'monopoly', `📜 Sovereign Pardon waived ${tile.name} Toll!`);
+    } else if (player.resources.gold >= 20) {
+      player.resources.gold -= 20;
+      addLog(state, 'monopoly', `⚖️ Paid 20g Toll at ${tile.name}.`);
+    } else if (landedPiece.type !== PIECE_TYPES.KING) {
+      landedPiece.detainedTurns = 1;
+      addLog(state, 'monopoly', `⛓️ ${PIECE_NAMES[landedPiece.type]} detained 1 turn at ${tile.name}!`);
+    }
+  } else if (tile.kind === 'fate' && tile.cooldownUntilRound <= state.round) {
+    tile.cooldownUntilRound = state.round + 1;
+    drawAndApplyFateCard(state, color, sim.landedIdx);
+    events.push('fate');
+  }
+
+  // Rent or Deed offer on Deed/Railroad
+  if (tile.kind === 'deed' || tile.kind === 'railroad') {
+    if (tile.owner === enemy) {
+      const rent = calculateRent(state.tiles, tile, enemyPlayer);
+      if (rent > 0) {
+        player.resources.gold -= rent;
+        enemyPlayer.resources.gold += rent;
+        events.push('rent');
+        addLog(
+          state,
+          'monopoly',
+          `💰 ${cap(color)} paid ${rent}g Rent on ${tile.name} to ${cap(enemy)}.`
+        );
+      }
+    } else if (tile.owner === null) {
+      const buyPrice = getPropertyBuyPrice(player, tile);
+      if (player.resources.gold >= buyPrice) {
+        // Resolve debt first just in case Fate tax happened
+        const debtCheck = resolveDebtOrBankruptcy(state, color);
+        if (!debtCheck.covered) {
+          endGame(
+            state,
+            enemy,
+            'Monopoly Bankruptcy',
+            `💸 BANKRUPTCY! ${cap(color)} could not cover debts. ${cap(enemy)} wins an Economic Victory!`
+          );
+          return { ok: true, events };
+        }
+        if (player.resources.gold >= buyPrice) {
+          state.phase = 'deed_offer';
+          state.pendingDeedOffer = {
+            tileIdx: tile.idx,
+            price: buyPrice,
+            color,
+          };
+          state.lastEvents = events;
+          return { ok: true, events, awaitingDeedDecision: true };
+        }
+      }
+    }
+  }
+
+  // Check if Fate tax or Rent bankrupted `color`
+  const debtRes = resolveDebtOrBankruptcy(state, color);
+  for (const msg of debtRes.events) addLog(state, 'monopoly', msg);
+  if (!debtRes.covered) {
+    events.push('bankruptcy');
+    state.lastEvents = events;
+    endGame(
+      state,
+      enemy,
+      'Monopoly Bankruptcy',
+      `💸 BANKRUPTCY! ${cap(color)} collapsed under Monopoly rent & debts. ${cap(enemy)} wins!`
+    );
+    return { ok: true, events };
+  }
+
+  finishTurnTransition(state, events);
+  state.lastEvents = events;
+  return { ok: true, events };
+}
+
+function resolveDeedOffer(state, buy) {
+  if (state.phase !== 'deed_offer' || !state.pendingDeedOffer) return false;
+  const { tileIdx, price, color } = state.pendingDeedOffer;
+  const tile = state.tiles[tileIdx];
+  const player = state.players[color];
+
+  if (buy && tile.owner === null && player.resources.gold >= price) {
+    player.resources.gold -= price;
+    tile.owner = color;
+    player.legacy += tile.group === 'crown' ? 8 : 5;
+    addLog(state, 'monopoly', `📜 ${cap(color)} bought ${tile.name} (${tile.alg.toUpperCase()}) for ${price}g!`);
+  } else {
+    addLog(state, 'monopoly', `${cap(color)} passed on buying ${tile.name}.`);
+  }
+
+  state.pendingDeedOffer = null;
+  const events = buy ? ['buy'] : [];
+  finishTurnTransition(state, events);
+  state.lastEvents = events;
+  return true;
+}
+
+function finishTurnTransition(state, events) {
+  const color = state.turn;
+  const enemy = opponentColor(color);
+
+  // Check Stalemate / Checkmate after any move or offer
+  const enemyMoves = getLegalMoves(state.board, enemy, state.enPassantTarget, state.portals);
+  state.inCheck[enemy] = isKingInCheck(state.board, enemy);
+
+  if (enemyMoves.length === 0) {
+    if (state.inCheck[enemy]) {
+      events.push('checkmate');
+      endGame(
+        state,
+        color,
+        'Royal Checkmate',
+        `♔ CHECKMATE! ${cap(color)} checkmated ${cap(enemy)}!`
+      );
+      return;
+    }
+    // Stalemate triggers Final Empire & Life Reckoning
+    const wScore = computeOverallEmpireScore(state, COLORS.WHITE);
+    const bScore = computeOverallEmpireScore(state, COLORS.BLACK);
+    if (wScore === bScore) {
+      endGame(state, 'draw', 'Stalemate Equilibrium', 'Stalemate! Both Kingdoms finished in exact strategic equilibrium.');
+    } else {
+      const winner = wScore > bScore ? COLORS.WHITE : COLORS.BLACK;
+      endGame(
+        state,
+        winner,
+        'Stalemate Reckoning',
+        `Stalemate! ${cap(winner)} wins by Final Empire & Legacy Reckoning (${wScore} vs ${bScore}).`
+      );
+    }
+    return;
+  }
+
+  // If Black just completed their move -> Full Round finishes -> Conway + Payday + Wonder tick
+  if (color === COLORS.BLACK) {
+    state.round += 1;
+
+    // Conway's Game of Life round tick
+    const conwayRes = applyConwayRound(state.conwayGrid, state.bloomGrid, state.board, state.players);
+    state.conwayGrid = conwayRes.nextGrid;
+    state.bloomGrid = conwayRes.nextBlooms;
+    events.push('conway');
+    addLog(
+      state,
+      'conway',
+      `🧬 Conway Pulse (Rd ${state.round}): ${conwayRes.livingCount} alive, ${conwayRes.births} births, ${conwayRes.deaths} deaths.`
+    );
+
+    // Check if Bio-Attrition triggered debt bankruptcy
+    for (const c of [COLORS.WHITE, COLORS.BLACK]) {
+      const debtCheck = resolveDebtOrBankruptcy(state, c);
+      for (const msg of debtCheck.events) addLog(state, 'monopoly', msg);
+      if (!debtCheck.covered) {
+        const opp = opponentColor(c);
+        endGame(
+          state,
+          opp,
+          'Monopoly Bankruptcy',
+          `💸 BANKRUPTCY! ${cap(c)} could not sustain Bio-Attrition & debts. ${cap(opp)} wins!`
+        );
+        return;
+      }
+    }
+
+    // Payday every 4 rounds (at start of Rounds 5, 9, 13, ...)
+    if ((state.round - 1) % PAYDAY_INTERVAL_ROUNDS === 0) {
+      const wPay = triggerPayday(state, COLORS.WHITE);
+      const bPay = triggerPayday(state, COLORS.BLACK);
+      events.push('payday');
+      addLog(
+        state,
+        'life',
+        `💵 PAYDAY! White +${wPay.goldGain}g/+${wPay.legacyGain}L | Black +${bPay.goldGain}g/+${bPay.legacyGain}L.`
+      );
+    }
+
+    // Wonder Countdown & Imperial Legacy Supremacy checks
+    for (const c of [COLORS.WHITE, COLORS.BLACK]) {
+      const p = state.players[c];
+      if (p.wonderIdx !== null) {
+        p.wonderRoundsLeft -= 1;
+        if (p.wonderRoundsLeft <= 0) {
+          events.push('wonder_win');
+          endGame(
+            state,
+            c,
+            'Imperial Wonder Supremacy',
+            `🏛️ IMPERIAL VICTORY! ${cap(c)}'s Grand Wonder stood unconquered for ${WONDER_COUNTDOWN_ROUNDS} rounds!`
+          );
+          return;
+        }
+        if (p.age >= 4 && p.legacy >= LEGACY_SUPREMACY_TARGET) {
+          events.push('wonder_win');
+          endGame(
+            state,
+            c,
+            'Imperial Legacy Supremacy',
+            `👑 LEGACY VICTORY! ${cap(c)} reached Imperial Age, constructed The Wonder, and achieved ${p.legacy} Legacy!`
+          );
+          return;
+        }
+      }
+    }
+  }
+
+  // Advance turn to `enemy`
+  state.turn = enemy;
+  state.ply += 1;
+  state.players[enemy].sowedBioThisTurn = false;
+  state.players[enemy].recruitedThisTurn = false;
+
+  // Collect turn income for incoming player
+  const inc = collectTurnIncome(state, enemy);
+  if (state.round > 1) {
+    addLog(
+      state,
+      'empire',
+      `${cap(enemy)} gathered +${inc.delta.food}F +${inc.delta.wood}W +${inc.delta.gold}G +${inc.delta.stone}S.`
+    );
+  }
+
+  // Determine phase for incoming player
+  const nextPlayer = state.players[enemy];
+  if (!nextPlayer.career) {
+    state.phase = 'choose_career';
+  } else if (state.round >= MILESTONE_UNLOCK_ROUND && !nextPlayer.milestone) {
+    state.phase = 'choose_milestone';
+  } else {
+    state.phase = 'action_and_move';
+  }
+}
+
+function cap(str) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+Object.assign(__exports, { createInitialGameState, cloneStateForSnapshot, pushUndoSnapshot, undoLastSnapshot, addLog, chooseCareer, chooseMilestone, advancePlayerAge, recruitPiece, upgradeProperty, unmortgageProperty, sowBioSeed, tradeResourceMarket, buildGrandWonder, executeChessMove, resolveDeedOffer });
+});
+
+__define('src/engine/ai.js', function (__exports, __require) {
+/**
+ * Strategic Multi-Pillar AI Opponent for Chrono-Crown.
+ * Evaluates Chess tactics, Age of Empires macro, Monopoly yields/risks,
+ * Snakes & Ladders warps, Conway Bio-terrain, and Game of Life milestones.
+ */
+const { COLORS, PIECE_TYPES, PIECE_VALUES } = __require('src/engine/constants.js');
+const { idxToRc } = __require('src/engine/boardLayout.js');
+const { getLegalMoves, isKingInCheck, isSquareAttacked, opponentColor, simulateMoveOnBoard } = __require('src/engine/chessRules.js');
+const { getConwayPreview } = __require('src/engine/conway.js');
+const { calculateRent, canAfford, canBuildWonder, getAgeAdvanceCost, getPropertyBuyPrice, getRecruitOptions, getRecruitSquares, getUpgradeableTiles, getWonderSquares, hasFullMonopoly, countAllOwnedInGroup } = __require('src/engine/economy.js');
+const { advancePlayerAge, buildGrandWonder, chooseCareer, chooseMilestone, executeChessMove, recruitPiece, resolveDeedOffer, sowBioSeed, tradeResourceMarket, unmortgageProperty, upgradeProperty } = __require('src/engine/gameEngine.js');
+function scoreBoardMaterialAndSafety(board, aiColor, conwayStatuses) {
+  const enemy = opponentColor(aiColor);
+  let score = 0;
+
+  for (let i = 0; i < 64; i++) {
+    const p = board[i];
+    if (!p) continue;
+    const { r, c } = idxToRc(i);
+    const val = PIECE_VALUES[p.type] || 0;
+    const centerDist = Math.abs(3.5 - r) + Math.abs(3.5 - c);
+    const centerBonus = Math.round((7 - centerDist) * 4);
+    const advanceRow = p.color === COLORS.WHITE ? 7 - r : r;
+    const pawnBonus = p.type === PIECE_TYPES.PAWN ? advanceRow * 10 : 0;
+
+    // Slight Conway bonus
+    const bioBonus = conwayStatuses && (conwayStatuses[i] === 'survive' || conwayStatuses[i] === 'birth') ? 10 : 0;
+    const total = val + centerBonus + pawnBonus + bioBonus;
+
+    if (p.color === aiColor) {
+      score += total;
+      // Check if piece is attacked and undefended
+      if (p.type !== PIECE_TYPES.KING && isSquareAttacked(board, i, enemy)) {
+        const defended = isSquareAttacked(board, i, aiColor);
+        score -= defended ? Math.round(val * 0.12) : Math.round(val * 0.55);
+      }
+    } else {
+      score -= total;
+    }
+  }
+  return score;
+}
+
+function evaluateMove(state, move, aiColor, conwayPreview, difficulty) {
+  const enemy = opponentColor(aiColor);
+  const aiPlayer = state.players[aiColor];
+  const enemyPlayer = state.players[enemy];
+
+  const sim = simulateMoveOnBoard(state.board, move, state.portals, PIECE_TYPES.QUEEN);
+  const nextBoard = sim.nextBoard;
+  const landedIdx = sim.landedIdx;
+
+  // Immediate checkmate check
+  const enemyReplies = getLegalMoves(nextBoard, enemy, null, state.portals);
+  const enemyInCheck = isKingInCheck(nextBoard, enemy);
+  if (enemyReplies.length === 0 && enemyInCheck) {
+    return 1_000_000;
+  }
+
+  let score = scoreBoardMaterialAndSafety(nextBoard, aiColor, conwayPreview.statuses);
+
+  if (enemyInCheck) score += 45;
+  if (move.isPromotion) score += 700;
+  if (move.castle) score += 55;
+
+  // Capture bonuses
+  if (move.capture) score += (PIECE_VALUES[move.capture.type] || 0) * 0.35 + 30;
+  if (sim.warpCapture) score += (PIECE_VALUES[sim.warpCapture.type] || 0) * 0.4 + 40;
+
+  // Wonder razing priority
+  if (enemyPlayer.wonderIdx === landedIdx) {
+    score += 2500;
+  }
+
+  // Bio-bloom harvest
+  if (state.bloomGrid[landedIdx]) score += 35;
+  if (conwayPreview.statuses[landedIdx] === 'death') score -= 18;
+
+  // Monopoly & Special tile awareness
+  const tile = state.tiles[landedIdx];
+  if (tile.kind === 'deed' || tile.kind === 'railroad') {
+    if (tile.owner === enemy) {
+      const rent = calculateRent(state.tiles, tile, enemyPlayer);
+      score -= rent * 2.2;
+      if (aiPlayer.resources.gold - rent < 10) score -= 250;
+    } else if (tile.owner === null) {
+      const price = getPropertyBuyPrice(aiPlayer, tile);
+      if (aiPlayer.resources.gold >= price + 15) {
+        score += tile.group === 'crown' ? 65 : 42;
+        if (tile.group && countAllOwnedInGroup(state.tiles, tile.group, aiColor) >= 1) {
+          score += 55; // Completing a Monopoly!
+        }
+      }
+    }
+  } else if (tile.kind === 'shrine' && tile.cooldownUntilRound <= state.round) {
+    score += 48;
+  } else if (tile.kind === 'fate' && tile.cooldownUntilRound <= state.round) {
+    score += 18;
+  } else if (tile.kind === 'dungeon') {
+    score -= aiPlayer.pardons > 0 ? 5 : 38;
+  }
+
+  // Portal awareness
+  if (sim.portalUsed) {
+    const { r: fromR } = idxToRc(move.to);
+    const { r: toR } = idxToRc(landedIdx);
+    const forward = aiColor === COLORS.BLACK ? toR - fromR : fromR - toR;
+    score += forward * 12;
+  }
+
+  // Shallow 1-ply opponent best capture check for tactician / grandmaster
+  if (difficulty !== 'casual' && enemyReplies.length > 0) {
+    let worstPenalty = 0;
+    const limit = difficulty === 'grandmaster' ? enemyReplies.length : Math.min(enemyReplies.length, 24);
+    for (let i = 0; i < limit; i++) {
+      const rep = enemyReplies[i];
+      if (!rep.capture && !rep.warpCapture) continue;
+      let threat = 0;
+      if (rep.capture) threat += PIECE_VALUES[rep.capture.type] || 0;
+      if (rep.warpCapture) threat += PIECE_VALUES[rep.warpCapture.type] || 0;
+      if (rep.landedIdx === aiPlayer.wonderIdx) threat += 2000;
+      if (threat > worstPenalty) worstPenalty = threat;
+    }
+    score -= worstPenalty * 0.45;
+  }
+
+  if (difficulty === 'casual') {
+    score += (Math.random() - 0.5) * 95;
+  } else if (difficulty === 'tactician') {
+    score += (Math.random() - 0.5) * 16;
+  }
+
+  return score;
+}
+
+function runAiMacroActions(state, aiColor) {
+  const player = state.players[aiColor];
+  const difficulty = state.aiDifficulty || 'tactician';
+
+  // 1. Unmortgage critical properties if flush with gold
+  for (const tile of state.tiles) {
+    if (tile.owner === aiColor && tile.mortgaged) {
+      const cost = Math.round(tile.price * 0.55);
+      if (player.resources.gold >= cost + 50) {
+        unmortgageProperty(state, aiColor, tile.idx);
+      }
+    }
+  }
+
+  // 2. Build Wonder if possible in Age IV
+  if (canBuildWonder(state, aiColor)) {
+    const sites = getWonderSquares(state, aiColor);
+    if (sites.length > 0) {
+      // Pick corner/protected site nearest to own King or edge
+      const safeSite = sites[0];
+      buildGrandWonder(state, aiColor, safeSite);
+    }
+  }
+
+  // 3. Advance Age if affordable (or do 1 smart resource trade if just shy of Gold/Food)
+  const ageCost = getAgeAdvanceCost(player);
+  if (ageCost) {
+    if (!canAfford(player.resources, ageCost) && difficulty !== 'casual') {
+      if (player.resources.gold < ageCost.gold && player.resources.food >= ageCost.food + 30) {
+        tradeResourceMarket(state, aiColor, 'food', 'gold');
+      } else if (player.resources.gold < ageCost.gold && player.resources.wood >= ageCost.wood + 30) {
+        tradeResourceMarket(state, aiColor, 'wood', 'gold');
+      }
+    }
+    if (canAfford(player.resources, ageCost)) {
+      advancePlayerAge(state, aiColor);
+    }
+  }
+
+  // 4. Upgrade Monopoly sets (keep 30g safety buffer for rent)
+  const upgrades = getUpgradeableTiles(state, aiColor);
+  for (const up of upgrades) {
+    if (player.resources.gold - up.cost.gold >= 30) {
+      upgradeProperty(state, aiColor, up.tile.idx);
+      break;
+    }
+  }
+
+  // 5. Recruit strong units when safe
+  const recruitOpts = getRecruitOptions(state, aiColor)
+    .filter((o) => o.canRecruit)
+    .sort((a, b) => (PIECE_VALUES[b.type] || 0) - (PIECE_VALUES[a.type] || 0));
+
+  if (recruitOpts.length > 0 && !isKingInCheck(state.board, aiColor)) {
+    const bestOpt = recruitOpts[0];
+    if (player.resources.gold - bestOpt.cost.gold >= 25) {
+      const squares = getRecruitSquares(state, aiColor);
+      if (squares.length > 0) {
+        const chosenSq = squares[Math.floor(squares.length / 2)];
+        recruitPiece(state, aiColor, bestOpt.type, chosenSq);
+      }
+    }
+  }
+
+  // 6. Sow Bio-Seed near friendly forward pieces if surplus food
+  if (difficulty !== 'casual' && !player.sowedBioThisTurn && player.resources.food >= 60) {
+    for (let i = 16; i < 48; i++) {
+      if (!state.conwayGrid[i] && state.board[i] && state.board[i].color === aiColor) {
+        sowBioSeed(state, aiColor, i);
+        break;
+      }
+    }
+  }
+}
+
+/**
+ * Executes one complete AI turn (Career/Milestone -> Macro Actions -> Move -> Deed Offer).
+ */
+function executeAiTurn(state) {
+  if (state.phase === 'game_over') return false;
+  const aiColor = state.turn;
+
+  if (state.phase === 'choose_career') {
+    const career = state.aiDifficulty === 'casual' ? 'merchant' : 'academy';
+    chooseCareer(state, aiColor, career);
+  }
+
+  if (state.phase === 'choose_milestone') {
+    const ownedSets = Object.keys(state.tiles).length
+      ? ['amber', 'sky', 'magenta', 'orange', 'emerald', 'crimson', 'teal', 'violet'].filter((g) =>
+          hasFullMonopoly(state.tiles, g, aiColor)
+        ).length
+      : 0;
+    const choice =
+      ownedSets >= 1
+        ? 'industrialist'
+        : state.players[aiColor].age >= 3
+        ? 'architect'
+        : 'warlord';
+    chooseMilestone(state, aiColor, choice);
+  }
+
+  if (state.phase === 'action_and_move') {
+    runAiMacroActions(state, aiColor);
+
+    const legalMoves = getLegalMoves(state.board, aiColor, state.enPassantTarget, state.portals);
+    if (legalMoves.length === 0) return false;
+
+    const conwayPreview = getConwayPreview(state.conwayGrid);
+    let bestMove = legalMoves[0];
+    let bestScore = -Infinity;
+
+    for (const move of legalMoves) {
+      const sc = evaluateMove(state, move, aiColor, conwayPreview, state.aiDifficulty);
+      if (sc > bestScore) {
+        bestScore = sc;
+        bestMove = move;
+      }
+    }
+
+    executeChessMove(state, bestMove, PIECE_TYPES.QUEEN);
+  }
+
+  if (state.phase === 'deed_offer' && state.pendingDeedOffer?.color === aiColor) {
+    const { tileIdx, price } = state.pendingDeedOffer;
+    const tile = state.tiles[tileIdx];
+    const aiPlayer = state.players[aiColor];
+    const completesSet =
+      tile.group && countAllOwnedInGroup(state.tiles, tile.group, aiColor) >= 1;
+    const shouldBuy =
+      completesSet ||
+      tile.group === 'crown' ||
+      tile.kind === 'railroad' ||
+      aiPlayer.resources.gold - price >= 25;
+    resolveDeedOffer(state, shouldBuy);
+  }
+
+  return true;
+}
+
+Object.assign(__exports, { executeAiTurn });
+});
+
+__define('src/ui/piecesSvg.js', function (__exports, __require) {
+/**
+ * Bespoke high-contrast Staunton SVG chess pieces for White (Ivory & Gold)
+ * and Black (Obsidian & Cyan-Silver).
+ */
+
+function getPieceSvg(type, color) {
+  const isWhite = color === 'white';
+  const fill = isWhite ? '#f8fafc' : '#111827';
+  const stroke = isWhite ? '#92400e' : '#7dd3fc';
+  const accent = isWhite ? '#f59e0b' : '#38bdf8';
+  const detail = isWhite ? '#cbd5e1' : '#334155';
+
+  const shapes = {
+    p: `
+      <circle cx="22.5" cy="14" r="5.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+      <path d="M16 22c0-2.5 2.8-4 6.5-4s6.5 1.5 6.5 4c0 1.4-.9 2.6-2.2 3.3l3.2 10.7H15l3.2-10.7C16.9 24.6 16 23.4 16 22z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="11" y="36" width="23" height="4" rx="2" fill="${detail}" stroke="${stroke}" stroke-width="1.8"/>
+    `,
+    n: `
+      <path d="M14 36l2-9c-2.5-1-4-3.5-3.2-6.5.8-3 4.2-6.5 7.2-8.5l1-3.5 3.8 2.2c2.8-.2 6.2 1.2 7.8 4.2 1.8 3.5 1.8 9-.4 14.1l1.8 7H14z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="21" cy="16.5" r="1.4" fill="${accent}"/>
+      <path d="M25.5 13.5c2.2 1.8 3.2 5.2 2.8 9" fill="none" stroke="${accent}" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="10.5" y="36" width="24" height="4" rx="2" fill="${detail}" stroke="${stroke}" stroke-width="1.8"/>
+    `,
+    b: `
+      <circle cx="22.5" cy="8.5" r="2.6" fill="${accent}" stroke="${stroke}" stroke-width="1.6"/>
+      <path d="M22.5 11.5c-4.8 3-7 7.5-5.6 12.2.8 2.5 2 3.8 2 3.8l-3.4 8.5h14L26.1 27.5s1.2-1.3 2-3.8c1.4-4.7-.8-9.2-5.6-12.2z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M19.5 19.5l6 0M22.5 16.5l0 6" stroke="${accent}" stroke-width="1.8" stroke-linecap="round"/>
+      <rect x="10.5" y="36" width="24" height="4" rx="2" fill="${detail}" stroke="${stroke}" stroke-width="1.8"/>
+    `,
+    r: `
+      <path d="M12.5 10h4v3h3.5v-3h5v3h3.5v-3h4v6.5l-2.5 2.5v11.5l2.5 5.5H12.5l2.5-5.5V19l-2.5-2.5V10z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+      <line x1="15.5" y1="19" x2="29.5" y2="19" stroke="${accent}" stroke-width="1.6"/>
+      <rect x="10" y="36" width="25" height="4" rx="2" fill="${detail}" stroke="${stroke}" stroke-width="1.8"/>
+    `,
+    q: `
+      <circle cx="9.5" cy="14" r="2" fill="${accent}" stroke="${stroke}" stroke-width="1.2"/>
+      <circle cx="15.5" cy="10" r="2" fill="${accent}" stroke="${stroke}" stroke-width="1.2"/>
+      <circle cx="22.5" cy="8.5" r="2.2" fill="${accent}" stroke="${stroke}" stroke-width="1.2"/>
+      <circle cx="29.5" cy="10" r="2" fill="${accent}" stroke="${stroke}" stroke-width="1.2"/>
+      <circle cx="35.5" cy="14" r="2" fill="${accent}" stroke="${stroke}" stroke-width="1.2"/>
+      <path d="M10 16l5 12-4.5-15.5 7 13.5 5-15 5 15 7-13.5L30 28l5-12-2.5 20h-20L10 16z" fill="${fill}" stroke="${stroke}" stroke-width="1.9" stroke-linejoin="round"/>
+      <rect x="10" y="36" width="25" height="4" rx="2" fill="${detail}" stroke="${stroke}" stroke-width="1.8"/>
+    `,
+    k: `
+      <path d="M22.5 6.5v6M19.5 9.5h6" stroke="${accent}" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M13 36l-2.5-11c-1-4 2.5-7.5 6.5-7.5 2.5 0 4.3 1.2 5.5 2.8 1.2-1.6 3-2.8 5.5-2.8 4 0 7.5 3.5 6.5 7.5L32 36H13z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M16 30.5h13" stroke="${accent}" stroke-width="1.8" stroke-linecap="round"/>
+      <rect x="10" y="36" width="25" height="4" rx="2" fill="${detail}" stroke="${stroke}" stroke-width="1.8"/>
+    `,
+  };
+
+  return `<svg viewBox="0 0 45 45" aria-hidden="true">${shapes[type] || ''}</svg>`;
+}
+
+Object.assign(__exports, { getPieceSvg });
+});
+
+__define('src/ui/audio.js', function (__exports, __require) {
+/**
+ * Zero-dependency Web Audio API sound synthesizer for tactile tabletop feedback.
+ */
+
+class SoundEngine {
+  constructor() {
+    this.enabled = true;
+    this.ctx = null;
+  }
+
+  ensureCtx() {
+    if (!this.enabled) return null;
+    if (typeof window === 'undefined') return null;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!this.ctx) {
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  tone(freq, duration, type = 'triangle', gainVal = 0.09, delay = 0, freqEnd = null) {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const start = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    if (freqEnd !== null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), start + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(gainVal, start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + duration + 0.02);
+  }
+
+  playMove() {
+    this.tone(240, 0.08, 'triangle', 0.1, 0, 120);
+  }
+
+  playCapture() {
+    this.tone(180, 0.12, 'sawtooth', 0.08, 0, 75);
+    this.tone(320, 0.07, 'square', 0.04, 0.02, 160);
+  }
+
+  playCoin() {
+    this.tone(880, 0.1, 'sine', 0.07, 0);
+    this.tone(1318, 0.16, 'sine', 0.08, 0.07);
+  }
+
+  playPortal(kind) {
+    if (kind === 'ladder') {
+      this.tone(440, 0.1, 'triangle', 0.08, 0);
+      this.tone(554, 0.1, 'triangle', 0.08, 0.07);
+      this.tone(659, 0.14, 'triangle', 0.09, 0.14);
+    } else {
+      this.tone(520, 0.28, 'sawtooth', 0.07, 0, 140);
+    }
+  }
+
+  playAgeUp() {
+    this.tone(392, 0.14, 'triangle', 0.09, 0);
+    this.tone(493.88, 0.14, 'triangle', 0.09, 0.1);
+    this.tone(587.33, 0.24, 'triangle', 0.11, 0.2);
+  }
+
+  playConway() {
+    this.tone(660, 0.15, 'sine', 0.04, 0);
+    this.tone(990, 0.18, 'sine', 0.04, 0.05);
+  }
+
+  playCheck() {
+    this.tone(740, 0.16, 'square', 0.06, 0, 580);
+  }
+
+  playVictory() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+      this.tone(f, 0.24, 'triangle', 0.1, idx * 0.11);
+    });
+  }
+}
+
+const soundEngine = new SoundEngine();
+
+Object.assign(__exports, { soundEngine });
+});
+
+__define('src/ui/boardRenderer.js', function (__exports, __require) {
+/**
+ * Interactive 8x8 Board Renderer + SVG Snakes & Ladders Portal Overlay.
+ */
+const { PIECE_NAMES, PIECE_TYPES } = __require('src/engine/constants.js');
+const { FILES, idxToRc } = __require('src/engine/boardLayout.js');
+const { getConwayPreview } = __require('src/engine/conway.js');
+const { getPieceSvg } = __require('src/ui/piecesSvg.js');
+function tileCenter(idx) {
+  const { r, c } = idxToRc(idx);
+  return { x: c * 100 + 50, y: r * 100 + 50 };
+}
+
+function buildLadderSvg(portal, isHighlighted) {
+  const a = tileCenter(portal.from);
+  const b = tileCenter(portal.to);
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  const px = -uy * 11;
+  const py = ux * 11;
+
+  // Trim slightly from exact center so piece silhouettes remain legible
+  const startX = a.x + ux * 18;
+  const startY = a.y + uy * 18;
+  const endX = b.x - ux * 18;
+  const endY = b.y - uy * 18;
+
+  const rungCount = Math.max(4, Math.floor(len / 34));
+  let rungs = '';
+  for (let i = 1; i < rungCount; i++) {
+    const t = i / rungCount;
+    const cx = startX + (endX - startX) * t;
+    const cy = startY + (endY - startY) * t;
+    rungs += `<line x1="${(cx - px).toFixed(1)}" y1="${(cy - py).toFixed(1)}" x2="${(cx + px).toFixed(1)}" y2="${(cy + py).toFixed(1)}" stroke="#fcd34d" stroke-width="3.5" stroke-linecap="round"/>`;
+  }
+
+  const opacity = isHighlighted ? 0.96 : 0.42;
+  const strokeMain = isHighlighted ? '#34d399' : '#10b981';
+
+  return `
+    <g opacity="${opacity}">
+      <line x1="${(startX - px).toFixed(1)}" y1="${(startY - py).toFixed(1)}" x2="${(endX - px).toFixed(1)}" y2="${(endY - py).toFixed(1)}" stroke="${strokeMain}" stroke-width="4" stroke-linecap="round"/>
+      <line x1="${(startX + px).toFixed(1)}" y1="${(startY + py).toFixed(1)}" x2="${(endX + px).toFixed(1)}" y2="${(endY + py).toFixed(1)}" stroke="${strokeMain}" stroke-width="4" stroke-linecap="round"/>
+      ${rungs}
+      <circle cx="${a.x}" cy="${a.y}" r="8" fill="#10b981" stroke="#fef08a" stroke-width="2"/>
+      <polygon points="${endX},${endY} ${endX - ux * 14 - uy * 8},${endY - uy * 14 + ux * 8} ${endX - ux * 14 + uy * 8},${endY - uy * 14 - ux * 8}" fill="#fde047"/>
+    </g>
+  `;
+}
+
+function buildSnakeSvg(portal, isHighlighted) {
+  const a = tileCenter(portal.from);
+  const b = tileCenter(portal.to);
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len;
+  const ny = dx / len;
+
+  const mx = (a.x + b.x) / 2;
+  const my = (a.y + b.y) / 2;
+  const c1x = (a.x + mx) / 2 + nx * 38;
+  const c1y = (a.y + my) / 2 + ny * 38;
+  const c2x = (mx + b.x) / 2 - nx * 38;
+  const c2y = (my + b.y) / 2 - ny * 38;
+
+  const d = `M ${a.x} ${a.y} Q ${c1x.toFixed(1)} ${c1y.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)} T ${b.x} ${b.y}`;
+  const opacity = isHighlighted ? 0.95 : 0.4;
+  const bodyColor = isHighlighted ? '#fb7185' : '#e11d48';
+
+  return `
+    <g opacity="${opacity}">
+      <path d="${d}" fill="none" stroke="#4c0519" stroke-width="10" stroke-linecap="round"/>
+      <path d="${d}" fill="none" stroke="${bodyColor}" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="9 4"/>
+      <circle cx="${a.x}" cy="${a.y}" r="10" fill="#be123c" stroke="#fda4af" stroke-width="2"/>
+      <circle cx="${a.x - 3}" cy="${a.y - 2}" r="2" fill="#fef08a"/>
+      <circle cx="${a.x + 3}" cy="${a.y - 2}" r="2" fill="#fef08a"/>
+      <circle cx="${b.x}" cy="${b.y}" r="5.5" fill="#a855f7"/>
+    </g>
+  `;
+}
+
+function renderBoard(elements, state, uiState) {
+  const { boardEl, portalOverlayEl, rankLabelsEl, fileLabelsEl } = elements;
+
+  if (rankLabelsEl.childElementCount === 0) {
+    rankLabelsEl.innerHTML = [8, 7, 6, 5, 4, 3, 2, 1].map((n) => `<span>${n}</span>`).join('');
+  }
+  if (fileLabelsEl.childElementCount === 0) {
+    fileLabelsEl.innerHTML = FILES.map((f) => `<span>${f.toUpperCase()}</span>`).join('');
+  }
+
+  const legalTargetMap = new Map();
+  for (const m of uiState.legalMovesForSelection || []) {
+    legalTargetMap.set(m.to, m);
+  }
+
+  const targetSqSet = new Set(uiState.targetingSquares || []);
+  const conwayPreview = uiState.showBioLens ? getConwayPreview(state.conwayGrid) : null;
+
+  const portalByEntry = new Map();
+  for (const p of state.portals) {
+    portalByEntry.set(p.from, p);
+  }
+
+  const activePortalEntries = new Set();
+  for (const m of uiState.legalMovesForSelection || []) {
+    if (m.portalUsed) activePortalEntries.add(m.portalUsed.from);
+  }
+
+  const frag = document.createDocumentFragment();
+
+  for (let i = 0; i < 64; i++) {
+    const tile = state.tiles[i];
+    const piece = state.board[i];
+    const portalEntry = portalByEntry.get(i);
+    const legalMove = legalTargetMap.get(i);
+
+    const cell = document.createElement('div');
+    cell.className = `tile ${tile.isLight ? 'light' : 'dark'}`;
+    cell.dataset.idx = String(i);
+    cell.setAttribute('role', 'gridcell');
+    cell.setAttribute('aria-label', `${tile.alg.toUpperCase()} ${tile.name}`);
+
+    if (uiState.selectedIdx === i) cell.classList.add('selected');
+    if (state.lastMove && state.lastMove.from === i) cell.classList.add('last-move-from');
+    if (state.lastMove && (state.lastMove.landedIdx === i || state.lastMove.to === i)) {
+      cell.classList.add('last-move-to');
+    }
+    if (state.conwayGrid[i]) cell.classList.add('conway-alive');
+    if (tile.mortgaged) cell.classList.add('mortgaged-tile');
+    if (piece && piece.type === PIECE_TYPES.KING && state.inCheck[piece.color]) {
+      cell.classList.add('in-check');
+    }
+
+    // Monopoly color bar & metadata
+    if (tile.kind === 'deed' || tile.kind === 'railroad') {
+      const bar = document.createElement('div');
+      bar.className = 'deed-bar';
+      bar.style.background = tile.groupColor;
+      cell.appendChild(bar);
+
+      const meta = document.createElement('span');
+      meta.className = 'deed-meta';
+      meta.textContent = tile.owner ? `${tile.baseRent}R` : `${tile.price}g`;
+      cell.appendChild(meta);
+
+      if (tile.owner) {
+        const ownerWrap = document.createElement('div');
+        ownerWrap.className = 'owner-badge';
+        const flag = document.createElement('span');
+        flag.className = `owner-flag ${tile.owner}`;
+        ownerWrap.appendChild(flag);
+
+        if (tile.level > 0) {
+          const pips = document.createElement('span');
+          pips.className = 'upgrade-pips';
+          pips.textContent = tile.level === 1 ? '🏠' : '🏰';
+          ownerWrap.appendChild(pips);
+        }
+        cell.appendChild(ownerWrap);
+      }
+    } else if (tile.kind !== 'heartland') {
+      const glyph = document.createElement('span');
+      glyph.className = 'special-glyph';
+      const iconMap = {
+        fate: '❓',
+        shrine: '★',
+        dungeon: '⚖',
+        treasury: '🏦',
+        quarry: '🪨',
+      };
+      glyph.textContent = iconMap[tile.kind] || '';
+      cell.appendChild(glyph);
+    }
+
+    if (tile.kind === 'railroad') {
+      const glyph = document.createElement('span');
+      glyph.className = 'special-glyph';
+      glyph.textContent = '🚂';
+      cell.appendChild(glyph);
+    }
+
+    // Conway node & Bio-bloom
+    if (state.conwayGrid[i]) {
+      const node = document.createElement('span');
+      node.className = 'conway-node';
+      node.title = 'Living Bio-Tile (Conway)';
+      cell.appendChild(node);
+    }
+    if (state.bloomGrid[i]) {
+      const orb = document.createElement('span');
+      orb.className = 'bio-bloom-orb';
+      orb.textContent = '🌿';
+      cell.appendChild(orb);
+    }
+
+    if (conwayPreview) {
+      const st = conwayPreview.statuses[i];
+      if (st === 'birth' || st === 'death') {
+        const tag = document.createElement('span');
+        tag.className = `biolens-tag ${st}`;
+        tag.textContent = st === 'birth' ? '+LIFE' : '-DIE';
+        cell.appendChild(tag);
+      }
+    }
+
+    // Portal entry marker
+    if (portalEntry) {
+      const pBadge = document.createElement('span');
+      pBadge.className = 'portal-badge';
+      pBadge.textContent = portalEntry.type === 'ladder' ? '🪜' : '🐍';
+      pBadge.title = `${portalEntry.label}: warps to ${portalEntry.toAlg.toUpperCase()}`;
+      cell.appendChild(pBadge);
+    }
+
+    // Grand Wonder monument
+    if (state.players.white.wonderIdx === i || state.players.black.wonderIdx === i) {
+      const wOwner = state.players.white.wonderIdx === i ? 'White' : 'Black';
+      const wonderEl = document.createElement('div');
+      wonderEl.className = 'wonder-monument';
+      wonderEl.title = `${wOwner} Grand Wonder`;
+      wonderEl.textContent = '🏛️';
+      cell.appendChild(wonderEl);
+    }
+
+    // Chess Piece
+    if (piece) {
+      const pWrap = document.createElement('div');
+      pWrap.className = 'piece-wrap';
+      pWrap.title = `${piece.color.toUpperCase()} ${PIECE_NAMES[piece.type]}`;
+      pWrap.innerHTML = getPieceSvg(piece.type, piece.color);
+      if (piece.detainedTurns > 0) {
+        const lock = document.createElement('span');
+        lock.className = 'detained-badge';
+        lock.textContent = '⛓';
+        pWrap.appendChild(lock);
+      }
+      cell.appendChild(pWrap);
+    }
+
+    // Legal move / target overlays
+    if (targetSqSet.has(i)) {
+      const ring = document.createElement('span');
+      ring.className = 'target-mode-ring';
+      cell.appendChild(ring);
+    } else if (legalMove) {
+      if (legalMove.capture || legalMove.warpCapture) {
+        const ring = document.createElement('span');
+        ring.className = 'capture-ring';
+        cell.appendChild(ring);
+      } else {
+        const dot = document.createElement('span');
+        dot.className = `move-dot ${legalMove.portalUsed ? 'portal-move' : ''}`;
+        cell.appendChild(dot);
+      }
+    }
+
+    frag.appendChild(cell);
+  }
+
+  boardEl.replaceChildren(frag);
+
+  // Render SVG Snakes & Ladders Overlay
+  portalOverlayEl.classList.toggle('hidden-overlay', !uiState.showPortals);
+  const svgParts = state.portals.map((portal) => {
+    const highlighted = activePortalEntries.has(portal.from) || uiState.inspectedIdx === portal.from;
+    return portal.type === 'ladder'
+      ? buildLadderSvg(portal, highlighted)
+      : buildSnakeSvg(portal, highlighted);
+  });
+  portalOverlayEl.innerHTML = svgParts.join('');
+}
+
+Object.assign(__exports, { renderBoard });
+});
+
+__define('src/ui/hudRenderer.js', function (__exports, __require) {
+/**
+ * HUD, Inspector, Chronicle, Banner, and Interactive Modal Renderers.
+ */
+const { AGES, COLORS, DISTRICT_GROUPS, LEGACY_SUPREMACY_TARGET, LIFE_CAREERS, LIFE_MILESTONES, PAYDAY_INTERVAL_ROUNDS, PIECE_NAMES, PIECE_TYPES, RECRUIT_SPECS } = __require('src/engine/constants.js');
+const { countLivingNeighbors, getConwayPreview } = __require('src/engine/conway.js');
+const { calculateRent, canAfford, canBuildWonder, computeOverallEmpireScore, getAgeAdvanceCost, getAgeMeta, getBuildingUpgradeCost, getNetWorth, getPropertyBuyPrice, getRecruitOptions, getUpgradeableTiles, getWonderCost, hasFullMonopoly } = __require('src/engine/economy.js');
+const { getPieceSvg } = __require('src/ui/piecesSvg.js');
+function formatCost(cost) {
+  const parts = [];
+  if (cost.food) parts.push(`${cost.food}F`);
+  if (cost.wood) parts.push(`${cost.wood}W`);
+  if (cost.gold) parts.push(`${cost.gold}G`);
+  if (cost.stone) parts.push(`${cost.stone}S`);
+  return parts.join(' ') || 'Free';
+}
+
+function renderTelemetry(el, state) {
+  const roundsToPayday = PAYDAY_INTERVAL_ROUNDS - ((state.round - 1) % PAYDAY_INTERVAL_ROUNDS);
+  const wWonder = state.players.white.wonderIdx !== null ? state.players.white.wonderRoundsLeft : null;
+  const bWonder = state.players.black.wonderIdx !== null ? state.players.black.wonderRoundsLeft : null;
+
+  let html = `
+    <span class="telemetry-pill">Round <strong>${state.round}</strong></span>
+    <span class="telemetry-pill turn-${state.turn}">
+      ${state.turn === COLORS.WHITE ? '♔ White' : '♚ Black'} Turn
+    </span>
+    <span class="telemetry-pill" title="Game of Life Payday triggers every 4 rounds">
+      💵 Payday in <strong>${roundsToPayday}</strong> rd${roundsToPayday > 1 ? 's' : ''}
+    </span>
+    <span class="telemetry-pill" title="Conway's Game of Life ticks at the end of every full round">
+      🧬 Bio-Pulse: <strong>${state.conwayGrid.filter(Boolean).length}</strong> cells
+    </span>
+  `;
+
+  if (wWonder !== null) {
+    html += `<span class="telemetry-pill wonder-alert">🏛️ White Wonder: ${wWonder} rd${wWonder === 1 ? '' : 's'}!</span>`;
+  }
+  if (bWonder !== null) {
+    html += `<span class="telemetry-pill wonder-alert">🏛️ Black Wonder: ${bWonder} rd${bWonder === 1 ? '' : 's'}!</span>`;
+  }
+  el.innerHTML = html;
+}
+
+function renderKingdomPanel(el, state, color, uiState) {
+  const player = state.players[color];
+  const ageMeta = getAgeMeta(player.age);
+  const isTurn = state.turn === color && state.phase !== 'game_over';
+  const isHumanControlled = state.mode === 'local' || color !== state.aiColor;
+  const career = player.career ? LIFE_CAREERS[player.career] : null;
+  const milestone = player.milestone ? LIFE_MILESTONES[player.milestone] : null;
+
+  const ownedTiles = state.tiles.filter((t) => t.owner === color);
+  const upgradeMap = new Map(
+    getUpgradeableTiles(state, color).map((u) => [u.tile.idx, u])
+  );
+
+  const legacyPct = Math.min(100, Math.round((player.legacy / LEGACY_SUPREMACY_TARGET) * 100));
+
+  const ownedChipsHtml =
+    ownedTiles.length === 0
+      ? '<span style="font-size:11px;color:var(--text-dim)">No Monopoly deeds claimed yet.</span>'
+      : ownedTiles
+          .map((t) => {
+            const isSet = t.group && t.group !== 'railroad' && hasFullMonopoly(state.tiles, t.group, color);
+            const up = upgradeMap.get(t.idx);
+            const badgeIcon = t.level === 2 ? '🏰' : t.level === 1 ? '🏠' : '';
+            const actionHint = t.mortgaged
+              ? ' (Click to Unmortgage)'
+              : up && isTurn && isHumanControlled
+              ? ` (Click to Build ${up.nextLevel === 1 ? 'Outpost' : 'Citadel'}: ${formatCost(up.cost)})`
+              : '';
+            return `
+              <button
+                class="deed-chip ${isSet ? 'monopoly' : ''} ${t.mortgaged ? 'mortgaged' : ''}"
+                data-action="tile-chip"
+                data-color="${color}"
+                data-tile-idx="${t.idx}"
+                title="${t.name} (${t.alg.toUpperCase()}) · Rent ${calculateRent(state.tiles, t, player)}g${actionHint}"
+              >
+                <span class="dot-color" style="background:${t.groupColor}"></span>
+                <span>${t.alg.toUpperCase()}</span>
+                <span>${badgeIcon}</span>
+                ${up && isTurn && isHumanControlled ? '<span style="color:var(--emerald)">▲</span>' : ''}
+              </button>
+            `;
+          })
+          .join('');
+
+  let actionDockHtml = '';
+  if (isTurn && isHumanControlled && state.phase === 'action_and_move') {
+    const nextAgeCost = getAgeAdvanceCost(player);
+    const nextAgeMeta = player.age < 4 ? AGES[player.age] : null;
+    const canAge = nextAgeCost && canAfford(player.resources, nextAgeCost);
+
+    const recruitOpts = getRecruitOptions(state, color);
+    const wonderAllowed = canBuildWonder(state, color);
+    const wonderCost = getWonderCost(player);
+
+    actionDockHtml = `
+      <div class="action-dock">
+        <div class="dock-title">⚔️ Kingdom Actions (Before Moving)</div>
+        <div class="dock-row">
+          ${
+            nextAgeMeta
+              ? `<button class="btn btn-sm ${canAge ? 'btn-primary' : ''}" data-action="advance-age" ${canAge ? '' : 'disabled'} title="${nextAgeMeta.description}">
+                  ⏫ Age ${nextAgeMeta.roman}: ${nextAgeMeta.name} (${formatCost(nextAgeCost)})
+                </button>`
+              : `<span class="badge badge-age">✨ Max Age IV Reached</span>`
+          }
+          <button
+            class="btn btn-sm ${uiState.targetMode?.type === 'sow' ? 'btn-chip active' : ''}"
+            data-action="toggle-sow"
+            ${player.sowedBioThisTurn || player.resources.food < 12 ? 'disabled' : ''}
+            title="Plant a Living Conway Bio-Cell on Ranks 3-6 (-12 Food)"
+          >
+            🧬 Sow Bio (-12F)
+          </button>
+          ${
+            player.age >= 4 && player.wonderIdx === null
+              ? `<button
+                  class="btn btn-sm ${wonderAllowed ? 'btn-primary' : ''}"
+                  data-action="toggle-wonder"
+                  ${wonderAllowed ? '' : 'disabled'}
+                  title="Erect The Grand Wonder on a home square (${formatCost(wonderCost)})"
+                >
+                  🏛️ Wonder (${formatCost(wonderCost)})
+                </button>`
+              : ''
+          }
+        </div>
+
+        <div class="recruit-grid">
+          ${recruitOpts
+            .map((opt) => {
+              const selected =
+                uiState.targetMode?.type === 'recruit' && uiState.targetMode.pieceType === opt.type;
+              const disabled = !opt.canRecruit || player.recruitedThisTurn;
+              return `
+                <button
+                  class="btn btn-recruit ${selected ? 'selected-mode' : ''}"
+                  data-action="toggle-recruit"
+                  data-piece="${opt.type}"
+                  ${disabled ? 'disabled' : ''}
+                  title="${opt.name} (Age ${opt.minAge}+, ${opt.alive}/${opt.maxAlive}) · Cost: ${formatCost(opt.cost)}"
+                >
+                  <strong>+${opt.type.toUpperCase()}</strong>
+                  <span>${formatCost(opt.cost)}</span>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+
+        <div class="dock-row">
+          <button class="btn btn-sm" data-action="trade" data-give="food" data-recv="gold" ${player.resources.food < 30 ? 'disabled' : ''} title="Trade 30 Food for 16 Gold">30F→16G</button>
+          <button class="btn btn-sm" data-action="trade" data-give="wood" data-recv="gold" ${player.resources.wood < 30 ? 'disabled' : ''} title="Trade 30 Wood for 16 Gold">30W→16G</button>
+          <button class="btn btn-sm" data-action="trade" data-give="stone" data-recv="gold" ${player.resources.stone < 30 ? 'disabled' : ''} title="Trade 30 Stone for 16 Gold">30S→16G</button>
+          <button class="btn btn-sm" data-action="trade" data-give="gold" data-recv="food" ${player.resources.gold < 30 ? 'disabled' : ''} title="Buy 24 Food for 30 Gold">30G→24F</button>
+          <button class="btn btn-sm" data-action="trade" data-give="gold" data-recv="stone" ${player.resources.gold < 30 ? 'disabled' : ''} title="Buy 24 Stone for 30 Gold">30G→24S</button>
+        </div>
+      </div>
+    `;
+  }
+
+  el.innerHTML = `
+    <section class="panel ${isTurn ? 'active-kingdom' : ''}">
+      <div class="panel-header">
+        <h2>
+          <span>${color === COLORS.WHITE ? '♔ White' : '♚ Black'} Kingdom</span>
+          ${state.mode === 'ai' && color === state.aiColor ? `<span class="badge badge-ai">AI · ${state.aiDifficulty}</span>` : ''}
+          ${state.inCheck[color] ? '<span class="badge badge-check">CHECK!</span>' : ''}
+        </h2>
+        <span class="badge badge-age">Age ${ageMeta.roman}: ${ageMeta.name}</span>
+      </div>
+
+      <div class="resource-grid">
+        <div class="res-pill"><span class="res-label">🌾 Food</span><span class="res-val res-food">${player.resources.food}</span></div>
+        <div class="res-pill"><span class="res-label">🪵 Wood</span><span class="res-val res-wood">${player.resources.wood}</span></div>
+        <div class="res-pill"><span class="res-label">🪙 Gold</span><span class="res-val res-gold">${player.resources.gold}</span></div>
+        <div class="res-pill"><span class="res-label">🪨 Stone</span><span class="res-val res-stone">${player.resources.stone}</span></div>
+      </div>
+
+      <div class="life-strip">
+        <div class="life-row">
+          <span>Life Path: <strong>${career ? career.name : 'Pending'}</strong></span>
+          <span>Net Worth: <strong>${getNetWorth(state, color)}g</strong></span>
+        </div>
+        <div class="life-row">
+          <span>Milestone: <strong>${milestone ? milestone.name : 'Unlocks Rd 6'}</strong></span>
+          <span>Pardons: <strong>${player.pardons}</strong></span>
+        </div>
+        <div class="life-row">
+          <span>👑 Legacy Progress</span>
+          <strong>${player.legacy} / ${LEGACY_SUPREMACY_TARGET}</strong>
+        </div>
+        <div class="legacy-bar"><div class="legacy-fill" style="width:${legacyPct}%"></div></div>
+      </div>
+
+      <div class="deed-chips">${ownedChipsHtml}</div>
+      ${actionDockHtml}
+    </section>
+  `;
+}
+
+function renderActionBanner(el, state, uiState) {
+  if (state.phase === 'deed_offer' && state.pendingDeedOffer) {
+    const { tileIdx, price, color } = state.pendingDeedOffer;
+    const isHuman = state.mode === 'local' || color !== state.aiColor;
+    if (isHuman) {
+      const tile = state.tiles[tileIdx];
+      el.className = 'action-banner';
+      el.innerHTML = `
+        <div>
+          <strong>📜 Claim Property Deed: ${tile.name} (${tile.alg.toUpperCase()})</strong>
+          <div style="font-size:11.5px;color:var(--text-muted)">
+            Group: ${tile.groupName || 'Railroad'} · Base Rent: ${tile.baseRent}g · Cost: <strong>${price} Gold</strong>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-primary" data-action="buy-deed">Buy (${price}g) [B]</button>
+          <button class="btn" data-action="pass-deed">Pass [Space]</button>
+        </div>
+      `;
+      return;
+    }
+  }
+
+  if (uiState.targetMode) {
+    const labelMap = {
+      recruit: `Click a highlighted home-rank square to deploy ${PIECE_NAMES[uiState.targetMode.pieceType]}.`,
+      sow: 'Click a highlighted frontier square (Ranks 3-6) to plant a Conway Living Cell (-12 Food).',
+      wonder: 'Click a highlighted home-rank square to erect THE GRAND WONDER!',
+    };
+    el.className = 'action-banner';
+    el.innerHTML = `
+      <div><strong>🎯 Placement Mode:</strong> ${labelMap[uiState.targetMode.type]}</div>
+      <button class="btn btn-sm" data-action="cancel-target">Cancel [Esc]</button>
+    `;
+    return;
+  }
+
+  if (state.pendingFateCard) {
+    const { card, playerColor } = state.pendingFateCard;
+    el.className = 'action-banner fate-banner';
+    el.innerHTML = `
+      <div>
+        <strong>🃏 ${playerColor.toUpperCase()} DREW FATE CARD: ${card.title}</strong>
+        <div style="font-size:11.5px;color:var(--text-muted)">${card.text}</div>
+      </div>
+      <button class="btn btn-sm" data-action="dismiss-fate">Dismiss</button>
+    `;
+    return;
+  }
+
+  el.className = 'action-banner hidden';
+  el.innerHTML = '';
+}
+
+function renderInspector(el, state, idx) {
+  const targetIdx = idx ?? 28; // Default inspect e5 center
+  const tile = state.tiles[targetIdx];
+  const piece = state.board[targetIdx];
+  const portal = state.portals.find((p) => p.from === targetIdx);
+  const alive = state.conwayGrid[targetIdx];
+  const neighbors = countLivingNeighbors(state.conwayGrid, targetIdx);
+  const preview = getConwayPreview(state.conwayGrid).statuses[targetIdx];
+
+  const tags = [];
+  if (tile.kind === 'deed' || tile.kind === 'railroad') {
+    tags.push(`<span class="badge" style="border-color:${tile.groupColor}">${tile.groupName}</span>`);
+    if (tile.owner) {
+      const rent = calculateRent(state.tiles, tile, state.players[tile.owner]);
+      tags.push(`<span class="badge">Owner: ${tile.owner.toUpperCase()}</span>`);
+      tags.push(`<span class="badge">Rent: ${rent}g</span>`);
+      if (tile.level > 0) {
+        tags.push(`<span class="badge">${tile.level === 1 ? '🏠 Outpost' : '🏰 Citadel'}</span>`);
+      }
+      if (tile.mortgaged) tags.push(`<span class="badge badge-check">Mortgaged</span>`);
+    } else {
+      const price = getPropertyBuyPrice(state.players[state.turn], tile);
+      tags.push(`<span class="badge">Unowned · Price: ${price}g</span>`);
+    }
+  } else {
+    tags.push(`<span class="badge">${tile.subtitle || 'Heartland'}</span>`);
+  }
+
+  if (portal) {
+    tags.push(
+      `<span class="badge" style="border-color:${portal.type === 'ladder' ? '#34d399' : '#f43f5e'}">
+        ${portal.type === 'ladder' ? '🪜 Ladder' : '🐍 Serpent'} → ${portal.toAlg.toUpperCase()}
+      </span>`
+    );
+  }
+
+  const conwayLabel = alive ? `ALIVE (${neighbors} nbrs → ${preview.toUpperCase()})` : `Dormant (${neighbors} nbrs → ${preview.toUpperCase()})`;
+  tags.push(`<span class="badge">🧬 ${conwayLabel}</span>`);
+
+  if (state.bloomGrid[targetIdx]) {
+    tags.push(`<span class="badge" style="border-color:#22d3ee">🌿 Bio-Bloom (+12F +8G +3L)</span>`);
+  }
+
+  if (state.players.white.wonderIdx === targetIdx || state.players.black.wonderIdx === targetIdx) {
+    const owner = state.players.white.wonderIdx === targetIdx ? 'White' : 'Black';
+    tags.push(`<span class="badge badge-age">🏛️ ${owner} Grand Wonder</span>`);
+  }
+
+  el.innerHTML = `
+    <div class="panel-header" style="margin-bottom:4px;">
+      <h3>🔍 Square Inspector</h3>
+      <span class="badge">${tile.alg.toUpperCase()}</span>
+    </div>
+    <div class="inspector-title">
+      <span>${tile.name}</span>
+      <span style="color:var(--cyan);font-size:12px;">
+        ${piece ? `${piece.color.toUpperCase()} ${PIECE_NAMES[piece.type]}${piece.detainedTurns > 0 ? ' (Detained)' : ''}` : 'Empty'}
+      </span>
+    </div>
+    <div class="inspector-tags">${tags.join('')}</div>
+  `;
+}
+
+function renderChronicle(el, state) {
+  el.innerHTML = state.history
+    .slice(0, 28)
+    .map(
+      (entry) => `
+      <div class="log-item ${entry.category}">
+        <span style="color:var(--text-dim);font-weight:700;">[R${entry.round}]</span> ${entry.text}
+      </div>
+    `
+    )
+    .join('');
+}
+
+function renderStageFooter(el, state, uiState) {
+  let msg = 'Select any piece to inspect legal chess moves & portal warps.';
+  if (state.phase === 'game_over') {
+    msg = state.winSummary;
+  } else if (state.mode === 'ai' && state.turn === state.aiColor) {
+    msg = 'AI Sovereign is calculating tactics & kingdom actions...';
+  } else if (uiState.selectedIdx !== null) {
+    const p = state.board[uiState.selectedIdx];
+    const count = (uiState.legalMovesForSelection || []).length;
+    if (p) msg = `Selected ${PIECE_NAMES[p.type]} · ${count} legal move${count === 1 ? '' : 's'} shown.`;
+  }
+
+  el.innerHTML = `
+    <span>${msg}</span>
+    <span style="color:var(--text-dim)">Shortcuts: [P] Portals · [L] Bio-Lens · [Z] Undo · [Esc] Cancel</span>
+  `;
+}
+
+function renderModal(modalRoot, modalState, state) {
+  if (!modalState) {
+    modalRoot.classList.add('hidden');
+    modalRoot.innerHTML = '';
+    return;
+  }
+
+  modalRoot.classList.remove('hidden');
+
+  if (modalState.type === 'career') {
+    const color = state.turn;
+    modalRoot.innerHTML = `
+      <div class="modal-card">
+        <h2>🌟 ${color.toUpperCase()} SOVEREIGN — Choose Your Life Path</h2>
+        <p class="modal-sub">From <em>The Game of Life</em>: choose your dynasty's career foundation before opening moves. Paydays occur every 4 rounds.</p>
+        <div class="choice-grid">
+          ${Object.values(LIFE_CAREERS)
+            .map(
+              (c) => `
+              <button class="choice-card" data-modal-action="pick-career" data-career="${c.id}">
+                <h4>${c.name} · ${c.subtitle}</h4>
+                <p>${c.description}</p>
+              </button>
+            `
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (modalState.type === 'milestone') {
+    const color = state.turn;
+    modalRoot.innerHTML = `
+      <div class="modal-card">
+        <h2>🏅 Round ${state.round} Dynasty Milestone (${color.toUpperCase()})</h2>
+        <p class="modal-sub">Your kingdom enters maturity! Select a permanent Dynasty Trait (+10 Legacy immediately).</p>
+        <div class="choice-grid">
+          ${Object.values(LIFE_MILESTONES)
+            .map(
+              (m) => `
+              <button class="choice-card" data-modal-action="pick-milestone" data-milestone="${m.id}">
+                <h4>${m.name}</h4>
+                <p>${m.description}</p>
+              </button>
+            `
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (modalState.type === 'promotion') {
+    const color = state.turn;
+    const opts = [PIECE_TYPES.QUEEN, PIECE_TYPES.ROOK, PIECE_TYPES.BISHOP, PIECE_TYPES.KNIGHT];
+    modalRoot.innerHTML = `
+      <div class="modal-card">
+        <h2>👑 Pawn Promotion (+15 Legacy)</h2>
+        <p class="modal-sub">Select the noble rank your pawn ascends to:</p>
+        <div class="promo-grid">
+          ${opts
+            .map(
+              (t) => `
+              <button class="promo-btn" data-modal-action="pick-promotion" data-piece="${t}">
+                ${getPieceSvg(t, color)}
+                <strong>${PIECE_NAMES[t]}</strong>
+              </button>
+            `
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (modalState.type === 'new_game') {
+    modalRoot.innerHTML = `
+      <div class="modal-card">
+        <h2>⚔️ Start New Chrono-Crown Match</h2>
+        <p class="modal-sub">Configure opponents and board layout:</p>
+        <div class="form-row">
+          <label for="ng-mode">Play Mode</label>
+          <select id="ng-mode">
+            <option value="ai" ${state.mode === 'ai' ? 'selected' : ''}>Single Player vs Strategic AI (White vs Black AI)</option>
+            <option value="local" ${state.mode === 'local' ? 'selected' : ''}>Local 2-Player Pass &amp; Play</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="ng-diff">AI Difficulty</label>
+          <select id="ng-diff">
+            <option value="casual" ${state.aiDifficulty === 'casual' ? 'selected' : ''}>Casual (Balanced &amp; Exploratory)</option>
+            <option value="tactician" ${state.aiDifficulty === 'tactician' ? 'selected' : ''}>Tactician (Recommended)</option>
+            <option value="grandmaster" ${state.aiDifficulty === 'grandmaster' ? 'selected' : ''}>Grandmaster (Deep Threat Search)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="ng-portals">Snakes &amp; Ladders Layout</label>
+          <select id="ng-portals">
+            <option value="balanced" ${state.portalMode === 'balanced' ? 'selected' : ''}>Classic Symmetric Arena</option>
+            <option value="random" ${state.portalMode === 'random' ? 'selected' : ''}>Seeded Symmetric Randomizer</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button class="btn" data-modal-action="close-modal">Cancel</button>
+          <button class="btn btn-primary" data-modal-action="confirm-new-game">Launch Match</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (modalState.type === 'codex') {
+    modalRoot.innerHTML = `
+      <div class="modal-card">
+        <h2>📖 Chrono-Crown Field Codex</h2>
+        <p class="modal-sub">Five iconic games fused into one cohesive tactical board.</p>
+        <div class="codex-grid">
+          <div class="codex-section">
+            <h4>♔ 1. Chess Core</h4>
+            <p>Full legal chess rules including castling, en passant, promotion, and check safety. Checkmate ends the match immediately.</p>
+          </div>
+          <div class="codex-section">
+            <h4>🏛️ 2. Age of Empires</h4>
+            <p>Gather Food, Wood, Gold &amp; Stone each turn. Advance through 4 Ages to unlock Barracks/Stable unit recruiting (deploy onto empty home ranks before moving) and construct <strong>The Grand Wonder</strong> in Age IV.</p>
+          </div>
+          <div class="codex-section">
+            <h4>💰 3. Monopoly Real Estate</h4>
+            <p>Move onto unowned Districts or Grand Railroads to buy their Deed. Enemies landing on your deeds pay escalating Rent! Own all tiles in a color set to double rent and build 🏠 Outposts &amp; 🏰 Citadels. Forcing an enemy's net worth below zero wins by <strong>Bankruptcy</strong>!</p>
+          </div>
+          <div class="codex-section">
+            <h4>🪜 4. Snakes &amp; Ladders</h4>
+            <p>Landing directly on a <strong>Ladder</strong> (🪜) rockets your piece forward; landing on a <strong>Serpent</strong> (🐍) drags it along the curve! Portals ambush-capture enemy non-King pieces on exit, and never leave your King in check.</p>
+          </div>
+          <div class="codex-section">
+            <h4>🧬 5. Conway &amp; The Game of Life</h4>
+            <ul>
+              <li><strong>Conway Bio-Terrain:</strong> Evolves every full round by B3/S23. Living tiles feed pieces (+3 Food); Births spawn 🌿 Bio-Blooms (+12F/+8G/+3L); Deaths drain 5 Food. Sow cells for 12 Food!</li>
+              <li><strong>Game of Life Milestones:</strong> Choose your starting Career, collect Paydays every 4 rounds, pick a Round 6 Dynasty Trait, and build 100 Legacy + Age IV Wonder to win!</li>
+            </ul>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" data-modal-action="close-modal">Got It — Back to Board</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (modalState.type === 'game_over') {
+    const wScore = computeOverallEmpireScore(state, COLORS.WHITE);
+    const bScore = computeOverallEmpireScore(state, COLORS.BLACK);
+    const winnerTitle =
+      state.winner === 'draw'
+        ? '⚖️ Match Ended in Draw'
+        : `🏆 ${state.winner.toUpperCase()} VICTORY — ${state.winReason}`;
+    modalRoot.innerHTML = `
+      <div class="modal-card">
+        <h2>${winnerTitle}</h2>
+        <p class="modal-sub">${state.winSummary}</p>
+        <div class="choice-grid">
+          <div class="codex-section">
+            <h4>♔ White Kingdom</h4>
+            <p>Age ${state.players.white.age} · Legacy ${state.players.white.legacy} · Net Worth ${getNetWorth(state, COLORS.WHITE)}g</p>
+            <p><strong>Empire Rating: ${wScore}</strong></p>
+          </div>
+          <div class="codex-section">
+            <h4>♚ Black Kingdom</h4>
+            <p>Age ${state.players.black.age} · Legacy ${state.players.black.legacy} · Net Worth ${getNetWorth(state, COLORS.BLACK)}g</p>
+            <p><strong>Empire Rating: ${bScore}</strong></p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn" data-modal-action="close-modal">Inspect Final Board</button>
+          <button class="btn btn-primary" data-modal-action="open-new-game">Play Again</button>
+        </div>
+      </div>
+    `;
+  }
+}
+
+Object.assign(__exports, { renderTelemetry, renderKingdomPanel, renderActionBanner, renderInspector, renderChronicle, renderStageFooter, renderModal });
+});
+
+__define('src/ui/app.js', function (__exports, __require) {
+/**
+ * Main UI Controller & Event Loop for Chrono-Crown.
+ */
+const { COLORS, PIECE_TYPES } = __require('src/engine/constants.js');
+const { getLegalMovesForSquare } = __require('src/engine/chessRules.js');
+const { getRecruitSquares, getWonderSquares } = __require('src/engine/economy.js');
+const { advancePlayerAge, buildGrandWonder, chooseCareer, chooseMilestone, createInitialGameState, executeChessMove, pushUndoSnapshot, recruitPiece, resolveDeedOffer, sowBioSeed, tradeResourceMarket, undoLastSnapshot, unmortgageProperty, upgradeProperty } = __require('src/engine/gameEngine.js');
+const { executeAiTurn } = __require('src/engine/ai.js');
+const { renderBoard } = __require('src/ui/boardRenderer.js');
+const { renderActionBanner, renderChronicle, renderInspector, renderKingdomPanel, renderModal, renderStageFooter, renderTelemetry } = __require('src/ui/hudRenderer.js');
+const { soundEngine } = __require('src/ui/audio.js');
+const dom = {
+  telemetry: document.getElementById('match-telemetry'),
+  hudWhite: document.getElementById('hud-white'),
+  hudBlack: document.getElementById('hud-black'),
+  boardEl: document.getElementById('chess-board'),
+  portalOverlayEl: document.getElementById('portal-overlay'),
+  rankLabelsEl: document.getElementById('rank-labels'),
+  fileLabelsEl: document.getElementById('file-labels'),
+  actionBanner: document.getElementById('action-banner'),
+  inspector: document.getElementById('tile-inspector'),
+  chronicle: document.getElementById('chronicle-list'),
+  stageFooter: document.getElementById('stage-footer'),
+  modalRoot: document.getElementById('modal-root'),
+  btnPortals: document.getElementById('btn-toggle-portals'),
+  btnBioLens: document.getElementById('btn-toggle-biolens'),
+  btnSound: document.getElementById('btn-toggle-sound'),
+  btnUndo: document.getElementById('btn-undo'),
+  btnCodex: document.getElementById('btn-codex'),
+  btnNewGame: document.getElementById('btn-new-game'),
+};
+
+let state = createInitialGameState({ mode: 'ai', aiDifficulty: 'tactician', portalMode: 'balanced' });
+let aiTimer = null;
+
+const uiState = {
+  selectedIdx: null,
+  legalMovesForSelection: [],
+  targetMode: null, // { type: 'recruit', pieceType } | { type: 'sow' } | { type: 'wonder' }
+  targetingSquares: [],
+  inspectedIdx: 28,
+  showPortals: true,
+  showBioLens: false,
+  manualModal: null, // { type: 'new_game' | 'codex' | 'promotion', move? }
+  gameOverDismissed: false,
+};
+
+function isHumanTurn() {
+  return state.mode === 'local' || state.turn !== state.aiColor;
+}
+
+function clearSelection() {
+  uiState.selectedIdx = null;
+  uiState.legalMovesForSelection = [];
+  uiState.targetMode = null;
+  uiState.targetingSquares = [];
+}
+
+function playFeedbackSounds(events = []) {
+  if (!events || events.length === 0) {
+    soundEngine.playMove();
+    return;
+  }
+  if (events.includes('checkmate') || events.includes('wonder_win')) {
+    soundEngine.playVictory();
+    return;
+  }
+  if (events.includes('ladder')) soundEngine.playPortal('ladder');
+  else if (events.includes('snake')) soundEngine.playPortal('snake');
+  else if (events.includes('capture')) soundEngine.playCapture();
+  else soundEngine.playMove();
+
+  if (events.includes('rent') || events.includes('buy') || events.includes('payday')) {
+    soundEngine.playCoin();
+  }
+  if (events.includes('conway')) soundEngine.playConway();
+  if (state.inCheck[state.turn]) soundEngine.playCheck();
+}
+
+function getActiveModal() {
+  if (uiState.manualModal) return uiState.manualModal;
+  if (state.phase === 'game_over' && !uiState.gameOverDismissed) {
+    return { type: 'game_over' };
+  }
+  if (isHumanTurn()) {
+    if (state.phase === 'choose_career') return { type: 'career' };
+    if (state.phase === 'choose_milestone') return { type: 'milestone' };
+  }
+  return null;
+}
+
+function renderAll() {
+  renderTelemetry(dom.telemetry, state);
+  renderKingdomPanel(dom.hudWhite, state, COLORS.WHITE, uiState);
+  renderKingdomPanel(dom.hudBlack, state, COLORS.BLACK, uiState);
+  renderBoard(
+    {
+      boardEl: dom.boardEl,
+      portalOverlayEl: dom.portalOverlayEl,
+      rankLabelsEl: dom.rankLabelsEl,
+      fileLabelsEl: dom.fileLabelsEl,
+    },
+    state,
+    uiState
+  );
+  renderActionBanner(dom.actionBanner, state, uiState);
+  renderInspector(dom.inspector, state, uiState.inspectedIdx);
+  renderChronicle(dom.chronicle, state);
+  renderStageFooter(dom.stageFooter, state, uiState);
+  renderModal(dom.modalRoot, getActiveModal(), state);
+
+  dom.btnUndo.disabled = !state.undoStack || state.undoStack.length === 0;
+  dom.btnPortals.classList.toggle('active', uiState.showPortals);
+  dom.btnPortals.textContent = `🪜 Portals: ${uiState.showPortals ? 'ON' : 'OFF'}`;
+  dom.btnBioLens.classList.toggle('active', uiState.showBioLens);
+  dom.btnBioLens.textContent = `🧬 Bio-Lens: ${uiState.showBioLens ? 'ON' : 'OFF'}`;
+  dom.btnSound.classList.toggle('active', soundEngine.enabled);
+  dom.btnSound.textContent = soundEngine.enabled ? '🔊 Sound' : '🔇 Muted';
+}
+
+function scheduleAiIfNeeded() {
+  if (aiTimer) {
+    clearTimeout(aiTimer);
+    aiTimer = null;
+  }
+  if (state.phase !== 'game_over' && state.mode === 'ai' && state.turn === state.aiColor) {
+    aiTimer = setTimeout(() => {
+      aiTimer = null;
+      executeAiTurn(state);
+      clearSelection();
+      playFeedbackSounds(state.lastEvents);
+      renderAll();
+      scheduleAiIfNeeded();
+    }, 360);
+  }
+}
+
+function handleBoardClick(idx) {
+  uiState.inspectedIdx = idx;
+
+  if (!isHumanTurn() || state.phase === 'game_over') {
+    renderAll();
+    return;
+  }
+
+  // Placement mode (Recruit, Sow Bio, Build Wonder)
+  if (uiState.targetMode) {
+    if (uiState.targetingSquares.includes(idx)) {
+      pushUndoSnapshot(state);
+      let res = { ok: false };
+      if (uiState.targetMode.type === 'recruit') {
+        res = recruitPiece(state, state.turn, uiState.targetMode.pieceType, idx);
+        if (res.ok) soundEngine.playAgeUp();
+      } else if (uiState.targetMode.type === 'sow') {
+        res = sowBioSeed(state, state.turn, idx);
+        if (res.ok) soundEngine.playConway();
+      } else if (uiState.targetMode.type === 'wonder') {
+        res = buildGrandWonder(state, state.turn, idx);
+        if (res.ok) soundEngine.playAgeUp();
+      }
+      if (!res.ok) state.undoStack.pop();
+      clearSelection();
+      renderAll();
+      return;
+    }
+    // Clicking outside cancels placement mode and lets normal selection proceed
+    uiState.targetMode = null;
+    uiState.targetingSquares = [];
+  }
+
+  if (state.phase !== 'action_and_move') {
+    renderAll();
+    return;
+  }
+
+  // Execute move if clicking a valid destination
+  const matchedMove = uiState.legalMovesForSelection.find((m) => m.to === idx);
+  if (matchedMove) {
+    if (matchedMove.isPromotion) {
+      uiState.manualModal = { type: 'promotion', move: matchedMove };
+      renderAll();
+      return;
+    }
+    commitHumanMove(matchedMove, PIECE_TYPES.QUEEN);
+    return;
+  }
+
+  // Otherwise select friendly piece
+  const piece = state.board[idx];
+  if (piece && piece.color === state.turn && piece.detainedTurns === 0) {
+    if (uiState.selectedIdx === idx) {
+      clearSelection();
+    } else {
+      uiState.selectedIdx = idx;
+      uiState.legalMovesForSelection = getLegalMovesForSquare(
+        state.board,
+        idx,
+        state.turn,
+        state.enPassantTarget,
+        state.portals
+      );
+    }
+  } else {
+    clearSelection();
+  }
+  renderAll();
+}
+
+function commitHumanMove(move, promotionType) {
+  pushUndoSnapshot(state);
+  const res = executeChessMove(state, move, promotionType);
+  if (!res.ok) {
+    state.undoStack.pop();
+    return;
+  }
+  clearSelection();
+  playFeedbackSounds(res.events);
+  renderAll();
+  scheduleAiIfNeeded();
+}
+
+function handleHudAction(target) {
+  const btn = target.closest('[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+
+  if (!isHumanTurn() && action !== 'tile-chip') return;
+
+  if (action === 'advance-age') {
+    pushUndoSnapshot(state);
+    const res = advancePlayerAge(state, state.turn);
+    if (res.ok) soundEngine.playAgeUp();
+    else state.undoStack.pop();
+  } else if (action === 'toggle-recruit') {
+    const pieceType = btn.dataset.piece;
+    if (uiState.targetMode?.type === 'recruit' && uiState.targetMode.pieceType === pieceType) {
+      uiState.targetMode = null;
+      uiState.targetingSquares = [];
+    } else {
+      clearSelection();
+      uiState.targetMode = { type: 'recruit', pieceType };
+      uiState.targetingSquares = getRecruitSquares(state, state.turn);
+    }
+  } else if (action === 'toggle-sow') {
+    if (uiState.targetMode?.type === 'sow') {
+      uiState.targetMode = null;
+      uiState.targetingSquares = [];
+    } else {
+      clearSelection();
+      const targets = [];
+      for (let i = 16; i < 48; i++) {
+        if (!state.conwayGrid[i]) targets.push(i);
+      }
+      uiState.targetMode = { type: 'sow' };
+      uiState.targetingSquares = targets;
+    }
+  } else if (action === 'toggle-wonder') {
+    if (uiState.targetMode?.type === 'wonder') {
+      uiState.targetMode = null;
+      uiState.targetingSquares = [];
+    } else {
+      clearSelection();
+      uiState.targetMode = { type: 'wonder' };
+      uiState.targetingSquares = getWonderSquares(state, state.turn);
+    }
+  } else if (action === 'trade') {
+    pushUndoSnapshot(state);
+    const res = tradeResourceMarket(state, state.turn, btn.dataset.give, btn.dataset.recv);
+    if (res.ok) soundEngine.playCoin();
+    else state.undoStack.pop();
+  } else if (action === 'tile-chip') {
+    const tileIdx = Number(btn.dataset.tileIdx);
+    const ownerColor = btn.dataset.color;
+    uiState.inspectedIdx = tileIdx;
+    if (isHumanTurn() && ownerColor === state.turn && state.phase === 'action_and_move') {
+      const tile = state.tiles[tileIdx];
+      pushUndoSnapshot(state);
+      const res = tile.mortgaged
+        ? unmortgageProperty(state, state.turn, tileIdx)
+        : upgradeProperty(state, state.turn, tileIdx);
+      if (res.ok) soundEngine.playAgeUp();
+      else state.undoStack.pop();
+    }
+  } else if (action === 'buy-deed') {
+    resolveDeedOffer(state, true);
+    soundEngine.playCoin();
+    scheduleAiIfNeeded();
+  } else if (action === 'pass-deed') {
+    resolveDeedOffer(state, false);
+    scheduleAiIfNeeded();
+  } else if (action === 'cancel-target') {
+    clearSelection();
+  } else if (action === 'dismiss-fate') {
+    state.pendingFateCard = null;
+  }
+
+  renderAll();
+}
+
+function handleModalClick(target) {
+  const btn = target.closest('[data-modal-action]');
+  if (!btn) return;
+  const action = btn.dataset.modalAction;
+
+  if (action === 'pick-career') {
+    chooseCareer(state, state.turn, btn.dataset.career);
+    soundEngine.playCoin();
+    renderAll();
+    scheduleAiIfNeeded();
+  } else if (action === 'pick-milestone') {
+    chooseMilestone(state, state.turn, btn.dataset.milestone);
+    soundEngine.playAgeUp();
+    renderAll();
+    scheduleAiIfNeeded();
+  } else if (action === 'pick-promotion') {
+    const move = uiState.manualModal?.move;
+    uiState.manualModal = null;
+    if (move) {
+      commitHumanMove(move, btn.dataset.piece);
+    }
+  } else if (action === 'close-modal') {
+    if (state.phase === 'game_over') uiState.gameOverDismissed = true;
+    uiState.manualModal = null;
+    renderAll();
+  } else if (action === 'open-new-game') {
+    uiState.manualModal = { type: 'new_game' };
+    renderAll();
+  } else if (action === 'confirm-new-game') {
+    const mode = document.getElementById('ng-mode')?.value || 'ai';
+    const aiDifficulty = document.getElementById('ng-diff')?.value || 'tactician';
+    const portalMode = document.getElementById('ng-portals')?.value || 'balanced';
+    if (aiTimer) clearTimeout(aiTimer);
+    state = createInitialGameState({
+      mode,
+      aiDifficulty,
+      portalMode,
+      seed: Date.now(),
+    });
+    clearSelection();
+    uiState.manualModal = null;
+    uiState.gameOverDismissed = false;
+    renderAll();
+  }
+}
+
+// Event bindings
+dom.boardEl.addEventListener('click', (e) => {
+  const tileEl = e.target.closest('.tile');
+  if (!tileEl) return;
+  handleBoardClick(Number(tileEl.dataset.idx));
+});
+
+dom.boardEl.addEventListener('mouseover', (e) => {
+  const tileEl = e.target.closest('.tile');
+  if (!tileEl) return;
+  const idx = Number(tileEl.dataset.idx);
+  if (uiState.inspectedIdx !== idx) {
+    uiState.inspectedIdx = idx;
+    renderInspector(dom.inspector, state, idx);
+  }
+});
+
+dom.hudWhite.addEventListener('click', (e) => handleHudAction(e.target));
+dom.hudBlack.addEventListener('click', (e) => handleHudAction(e.target));
+dom.actionBanner.addEventListener('click', (e) => handleHudAction(e.target));
+dom.modalRoot.addEventListener('click', (e) => handleModalClick(e.target));
+
+dom.btnPortals.addEventListener('click', () => {
+  uiState.showPortals = !uiState.showPortals;
+  renderAll();
+});
+
+dom.btnBioLens.addEventListener('click', () => {
+  uiState.showBioLens = !uiState.showBioLens;
+  renderAll();
+});
+
+dom.btnSound.addEventListener('click', () => {
+  soundEngine.enabled = !soundEngine.enabled;
+  renderAll();
+});
+
+dom.btnUndo.addEventListener('click', () => {
+  if (aiTimer) clearTimeout(aiTimer);
+  const restored = undoLastSnapshot(state);
+  if (restored) {
+    state = restored;
+    clearSelection();
+    uiState.manualModal = null;
+    uiState.gameOverDismissed = false;
+    renderAll();
+  }
+});
+
+dom.btnCodex.addEventListener('click', () => {
+  uiState.manualModal = { type: 'codex' };
+  renderAll();
+});
+
+dom.btnNewGame.addEventListener('click', () => {
+  uiState.manualModal = { type: 'new_game' };
+  renderAll();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+  const key = e.key.toLowerCase();
+
+  if (key === 'p') {
+    uiState.showPortals = !uiState.showPortals;
+    renderAll();
+  } else if (key === 'l') {
+    uiState.showBioLens = !uiState.showBioLens;
+    renderAll();
+  } else if (key === 'm') {
+    soundEngine.enabled = !soundEngine.enabled;
+    renderAll();
+  } else if (key === 'z' && !dom.btnUndo.disabled) {
+    dom.btnUndo.click();
+  } else if (key === 'escape') {
+    clearSelection();
+    if (uiState.manualModal && uiState.manualModal.type !== 'promotion') {
+      uiState.manualModal = null;
+    }
+    renderAll();
+  } else if (key === 'b' && state.phase === 'deed_offer' && isHumanTurn()) {
+    resolveDeedOffer(state, true);
+    soundEngine.playCoin();
+    renderAll();
+    scheduleAiIfNeeded();
+  } else if (key === ' ' && state.phase === 'deed_offer' && isHumanTurn()) {
+    e.preventDefault();
+    resolveDeedOffer(state, false);
+    renderAll();
+    scheduleAiIfNeeded();
+  }
+});
+
+renderAll();
+});
+
+__require('src/ui/app.js');
+})();
+  </script>
+</body>
+</html>
